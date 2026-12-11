@@ -154,7 +154,7 @@ def test_router_fixture_is_current_build_output(tmp_path: Path) -> None:
         parse_review(p)
         for p in iter_tei_files()
         if (p.parent.parent.name, p.name)
-        in {("4", "digitalthoreau-tei.xml"), ("16", "editorial-tei.xml")}
+        in {("issue04", "digitalthoreau-tei.xml"), ("issue16", "editorial-tei.xml")}
     ]
     write_oai_pmh(reviews, BASE, tmp_path, "2026-11-10T12:00:00Z")
     fixture = Path(__file__).parent / "fixtures" / "oai-router" / "oai"

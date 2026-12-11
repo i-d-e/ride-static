@@ -24,11 +24,12 @@ number, then by slug). ``find_tei(slug)`` resolves a slug like
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Iterator, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RIDE_ROOT = REPO_ROOT.parent / "ride"
+RIDE_ROOT = Path(os.environ.get("RIDE_ROOT", REPO_ROOT.parent / "ride"))
 RIDE_ISSUES_ROOT = RIDE_ROOT / "issues"
 LOCAL_ISSUES_ROOT = REPO_ROOT / "issues"
 CORPUS_ROOT = RIDE_ISSUES_ROOT

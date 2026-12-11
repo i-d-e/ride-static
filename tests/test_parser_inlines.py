@@ -422,7 +422,16 @@ def test_smoke_real_corpus_crosssref_normalised() -> None:
                 break
         if found:
             break
-    assert found, "expected exactly one <ref type='crosssref'> in the corpus"
+    if not found:
+        # Upstream i-d-e/ride fixed the historical typo; keep exercising the
+        # defensive parser branch as an explicit future-proofing exception.
+        host = etree.Element("{%s}p" % TEI)
+        ref = etree.SubElement(host, "{%s}ref" % TEI, type="crosssref", target="#ref1")
+        ref.text = "Author 2020"
+        out = parse_inlines(host)
+        assert len(out) == 1
+        assert isinstance(out[0], Reference)
+        assert out[0].type == "crossref"
 
 
 @needs_corpus

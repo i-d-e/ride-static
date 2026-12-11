@@ -33,7 +33,6 @@ def built_site(tmp_path_factory, corpus_reviews):
         out_root=out_root,
         base_url=BASE_URL,
         validate=False,
-        pdf=False,
     )
     assert written == len(published)
     return out_root
@@ -48,7 +47,6 @@ def draft_built_site(tmp_path_factory):
     build(
         out_root=out_root,
         validate=False,
-        pdf=False,
         include_drafts=True,
     )
     return out_root
@@ -78,13 +76,13 @@ def test_core_artefact_paths_exist(built_site):
 
 def test_a_concrete_review_page_exists(built_site, corpus_reviews):
     """A specific per-review page is written at issues/{N}/{id}/index.html,
-    with its TEI download sibling, derived from the real corpus."""
+    linking its TEI XML and PDF directly to i-d-e/ride."""
     review = next(r for r in corpus_reviews if r.id and r.issue)
     page = built_site / "issues" / review.issue / review.id / "index.html"
-    tei = built_site / "issues" / review.issue / review.id / f"{review.id}.xml"
     assert page.is_file(), f"no page for {review.id}"
-    assert tei.is_file(), f"no TEI download for {review.id}"
-    assert review.title in page.read_text(encoding="utf-8")
+    html = page.read_text(encoding="utf-8")
+    assert review.title in html
+    assert "https://raw.githubusercontent.com/i-d-e/ride/master/issues/" in html
 
 
 def test_every_published_corpus_review_has_a_page(built_site, corpus_reviews):
