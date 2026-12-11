@@ -38,8 +38,8 @@ Das vollständige Review-Bundle wandert von `ride-editors` nach `issues/{N}/revi
 | Legacy-Komponente | Ort | Statischer Ersatz | Status |
 |---|---|---|---|
 | tei2wp Artikel + Factsheet | ride-tech | Parser + Templates dieses Repos | ersetzt; die früheren Paritätslücken sind geschlossen (unten) |
-| tei2pdf (vierstufige Kette) | ride-scripts | WeasyPrint-Rendering im Build | ersetzt (nummerierte Absätze, Endnoten, DOI auf Seite 1, Figuren, laufende Fußzeilen via `@page`-Margin-Boxes) |
-| Charts-, Reviewer-, Ressourcen-Abfragen | eXist-Mirrors in ride-tech | `/data/charts/`, `/reviewers/`, `/data/reviewed-resources/` | ersetzt |
+| tei2pdf (vierstufige Kette) | ride-scripts | bleibt Upstream in `i-d-e/ride`; `ride-static` verlinkt die fertigen PDFs direkt (Issue #7) | entschieden und umgesetzt |
+| Charts-, Reviewer-, Ressourcen-Abfragen | eXist-Mirrors in ride-tech | `/data/charts/`, `/reviewers/`, `/resources/` | ersetzt |
 | OAI-PMH `/apis/oai` | eXist-App ride-oai | statischer OAI-Abzug in allen drei Formaten und der Identifier-Form des Endpoints, dazu der Request-Router `docs/oai-router/` ([[oai-pmh-statisch#Implementation of the snapshot and the router (2026-11-10)]]) | files and router implemented; deploying the router or retiring the endpoint requires the institutional clarification in issue #6 |
 | wordclouds.py | ride-scripts | `scripts/wordclouds.py`, deterministisch; automatische Erzeugung für Bundles, Maintenance-CLI für Legacy-Reviews | ersetzt und in den Bundle-Build integriert |
 | tei2doi (DataCite XML) | ride-tech | nicht portiert | Entscheidung offen: in den Build oder manuell bei USB Köln |
@@ -64,18 +64,11 @@ Bewusst nicht reproduziert: die generierten Überschriften-Anker `#hN` der Alt-A
 1. Staging: Welcher geschützte Dienst soll die bereits implementierte lokale Draft-Vorschau für externe Beteiligte bereitstellen?
 2. DOI: DataCite-XML künftig im Build erzeugen oder Übergabe an die USB Köln manuell belassen? Wer führt sie aus?
 3. DOAJ: Dashboard-Upload des erzeugten XML oder API-Push aus der Pipeline (dann API-Key als Secret)?
-4. OAI-Endpoint: Die externe Nutzung des bisherigen Endpunkts ist ungeklärt. Soll er nach bestätigter Nutzungsklärung stillgelegt oder durch einen dünnen zustandslosen Proxy über den statischen Snapshot-Dateien ersetzt werden?
-5. Freischaltungs-Mechanik: PR-basierter Move von ride-editors, wer führt aus?
-6. Legacy-Bilder: Sollen die bestehenden Bilder aus dem Sibling-Repo `ride` schrittweise in Review-Bundles migriert werden?
+4. OAI-Betrieb: Snapshot und Router entsprechen dem laufenden Endpunkt in Identifier-Form, Formaten und Datensätzen. Soll der Endpunkt stillgelegt oder über den Router unter `ride.i-d-e.de/apis/oai` weiterbetrieben werden, und wer betreut den Proxy vor der Domain (Issue #6)?
+5. Freischaltungs-Mechanik: PR-basierter Move von ride-editors nach `i-d-e/ride`, wer führt aus?
+6. Wordclouds und `metadata.yaml` in `i-d-e/ride`: Welchen Ablagepfad wählt die Redaktion (Issue #7)?
 7. WordPress-Tags: Die Paritätsprüfung listet je Review die WordPress-Tags, die kein TEI-Keyword trägt. Sollen sie im Zuge der Konsolidierung nach A2 in die TEI übernommen werden, ganz oder ausgewählt?
 8. Seiten außerhalb des Menüs: Einzelne Calls for Reviews, archivierte Editorials, FAIR-Kriterien, Landingpages einzelner Issues und `/copyright/` haben keine statische Entsprechung. Welche davon sollen als TEI-Seite übernommen werden, welche entfallen?
-9. Antwortlabels der Fragebögen: Für Text Collections und Tools tragen die TEI-Dateien nur Kategorie-Identifier, die Live-Factsheets zeigen Labels aus den erweiterten Fragebogendateien in ride-tech. Sollen diese Labels als Tabelle in dieses Repository übernommen werden, und welche Fassung gilt als Quelle?
-10. OAI-Betrieb: Snapshot und Router entsprechen dem laufenden Endpunkt in Identifier-Form, Formaten und Datensätzen. Soll der Router unter `ride.i-d-e.de/apis/oai` betrieben werden, wer richtet den Proxy vor der Domain ein und betreut ihn (Issue #6)?
-11. Editorials: Die fünf Issue-Editorials erscheinen wie Reviews mit „By“ statt „Reviewed by“ und ohne Factsheet ([[parity#Contributions taken over from i-d-e/ride (2026-11-10)]]). Soll es eine eigene Seitenart oder Kennzeichnung auf der Issue-Seite geben, und soll die Quelle der Ausgabe 21 im Repository `i-d-e/ride` korrigiert werden (nicht wohlgeformt seit 2026-06-21)?
-
-
-## Verified technical maintenance, 17 October 2026
-
-Search, internal deployment URLs and sitemap were repaired and checked on the public preview. The subsequent technical maintenance fixes the legacy image paths, preserves the remaining original figure and runs a bounded Schematron profile from the existing ODD. [[pipeline#Technical maintenance and waiting state]] defines the executed profile, diagnostic baseline and provenance fields.
-
-The public examples remain self-audits. Confidential hosting, access ownership, human release authority and the DataCite/DOAJ/OAI handover remain with the responsible editors and institutions. The earlier retirement recommendation does not establish that the OAI endpoint is unused. These dependencies stay open in issues #2, #5 and #6; editorial proofreading remains part of #3.
+9. Antwortlabels der Fragebögen: Für Text Collections tragen die TEI-Dateien überwiegend nur Kategorie-Identifier; die vollständigen Labels und Hilfetexte liegen in `questionnaire-{se,tc,te}-extended.xml` (`i-d-e/ride-tech/tei2wp/questionnaires/`). Können diese drei XML-Dateien für den öffentlichen Build zugänglich gemacht werden?
+10. Editorials: Die fünf Issue-Editorials erscheinen wie Reviews mit „By“ statt „Reviewed by“ und ohne Factsheet ([[parity#Contributions taken over from i-d-e/ride (2026-11-10)]]). Soll es eine eigene Seitenart oder Kennzeichnung auf der Issue-Seite geben?
+11. Transformationspipeline (Issue #8): Bei der gemeinsamen Python- und Jinja-Pipeline in `ride-static` bleiben oder einen bereinigten XSLT-Hybrid mit `tei2wp` aufbauen?

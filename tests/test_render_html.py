@@ -422,12 +422,19 @@ def test_render_review_embeds_cite_data_blocks():
     assert 'type="application/json"' in html
 
 
-def test_render_review_omits_pdf_link_when_no_pdf_was_requested():
-    html = render_review(_minimal_review(), pdf_available=False)
+def test_render_review_omits_pdf_link_when_no_pdf_url_is_given():
+    html = render_review(_minimal_review())
 
     assert 'type="application/pdf"' not in html
     assert 'type="application/tei+xml"' in html
     assert "PDF unavailable" in html
+
+    with_pdf = render_review(
+        _minimal_review(),
+        pdf_url="https://raw.githubusercontent.com/i-d-e/ride/master/issues/issue13/sample/sample.pdf",
+    )
+    assert 'type="application/pdf"' in with_pdf
+    assert "PDF unavailable" not in with_pdf
 
 
 # ── Citation helpers ─────────────────────────────────────────────────
@@ -706,11 +713,3 @@ def test_smoke_render_corpus_review_without_raising(corpus_review):
     assert "ride-sidebar__box--factsheet" in html
     # Machine-readable citation islands are always embedded.
     assert 'class="ride-cite-data" data-format="bibtex"' in html
-
-
-def test_smoke_render_every_corpus_review(corpus_reviews):
-    """Every real review renders without raising and carries its title."""
-    for review in corpus_reviews:
-        html = render_review(review)
-        assert "<!doctype html>" in html
-        assert review.title in html

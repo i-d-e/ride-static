@@ -12,10 +12,9 @@ from src.parser.datasets import (
     aggregate_reviewers,
     aggregate_tags,
 )
-from src.parser.review import parse_review
 
 
-from tests._shared import iter_tei_files, needs_corpus
+from tests._shared import needs_corpus
 
 
 def _r(rid: str, **kw) -> Review:
@@ -238,13 +237,9 @@ def test_resource_personnel_names_dedupe_and_drop_placeholders():
 
 
 @needs_corpus
-def test_smoke_real_corpus_aggregates() -> None:
-    """The full corpus aggregates to plausible magnitudes:
-    - ~107 reviewers (one per review, with some reuse)
-    - ~107 reviewed resources (one per review)
-    - hundreds of tags after dedup."""
-    files = list(iter_tei_files())
-    reviews = tuple(parse_review(f) for f in files)
+def test_smoke_real_corpus_aggregates(corpus_reviews) -> None:
+    """The full corpus aggregates to plausible magnitudes."""
+    reviews = corpus_reviews
 
     tags = aggregate_tags(reviews)
     reviewers = aggregate_reviewers(reviews)
@@ -263,7 +258,7 @@ def test_smoke_real_corpus_aggregates() -> None:
 
     # Sums must equal corpus totals
     total_reviewer_attributions = sum(r.count for r in reviewers)
-    assert total_reviewer_attributions >= len(files), (
+    assert total_reviewer_attributions >= len(reviews), (
         "every review should attribute at least one reviewer"
     )
 

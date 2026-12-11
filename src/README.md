@@ -64,7 +64,6 @@ Renderers consume domain objects only; they never re-read TEI.
 | `rdf.py` | RSS 1.0 (RDF) syndication feed, WordPress parity |
 | `sitemap.py` | `sitemap.xml` |
 | `redirects.py` | `<meta refresh>` stub pages at legacy WordPress URLs |
-| `pdf.py` | per-review PDF via WeasyPrint, including local resolution of root-relative build assets |
 | `navigation.py` | global navigation loaded from `config/navigation.yaml` |
 | `issues_config.py` | per-issue `metadata.yaml` loader (DOI, editors, status, …) |
 
@@ -93,8 +92,6 @@ Run from the repo root:
 ```sh
 uv run python -m src.build                         # full build → site/
 uv run python -m src.build --output=draft-site --include-drafts
-uv run python -m src.build --include-drafts --pdf --pdf-drafts-only
-uv run python -m src.build --pdf                   # also per-review PDFs (WeasyPrint)
 uv run python -m src.build --linkcheck             # probe external bibliography URLs (slow)
 uv run python -m src.build --no-validate           # skip the Relax NG pre-check
 uv run python -m src.build --reviews=N             # limit to the first N reviews (iteration)

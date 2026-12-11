@@ -40,17 +40,21 @@ def _page_id(p: Path) -> str:
     return p.relative_to(PAGES_DIR).with_suffix("").as_posix()
 
 
+@pytest.fixture(scope="module")
+def pages_rng() -> etree.RelaxNG:
+    return etree.RelaxNG(etree.parse(str(PAGES_RNG)))
+
+
 @needs_schema
-def test_schema_compiles() -> None:
+def test_schema_compiles(pages_rng: etree.RelaxNG) -> None:
     """The page profile itself is a well-formed, loadable RelaxNG grammar."""
-    etree.RelaxNG(etree.parse(str(PAGES_RNG)))
+    assert pages_rng is not None
 
 
 @needs_corpus
 @needs_schema
 @pytest.mark.parametrize("page", _pages(), ids=_page_id)
-def test_page_validates_against_profile(page: Path) -> None:
+def test_page_validates_against_profile(page: Path, pages_rng: etree.RelaxNG) -> None:
     """Each editorial page satisfies ``schema/ride-pages.rng`` exactly."""
-    rng = etree.RelaxNG(etree.parse(str(PAGES_RNG)))
     doc = etree.parse(str(page))
-    rng.assertValid(doc)
+    pages_rng.assertValid(doc)

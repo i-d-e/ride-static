@@ -486,7 +486,6 @@ def render_review(
     review: Review,
     site: Optional[SiteConfig] = None,
     env: Optional[Environment] = None,
-    pdf_available: bool = True,
     xml_url: Optional[str] = None,
     pdf_url: Optional[str] = None,
 ) -> str:
@@ -513,7 +512,6 @@ def render_review(
         review=review,
         abstract_section=abstract,
         body_sections=body_sections,
-        pdf_available=pdf_available,
         xml_url=xml_url,
         pdf_url=pdf_url,
         page_title=review.title,

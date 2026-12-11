@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+import os
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,7 @@ from lxml import etree
 from _tei import is_tei_element, localname
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
+TEI_DIR = Path(os.environ.get("RIDE_ROOT", REPO_ROOT.parent / "ride")) / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 TOP_CHILD_SEQUENCES = 20

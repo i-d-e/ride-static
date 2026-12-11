@@ -30,6 +30,14 @@ Three persistence layers run in parallel for this project: `CLAUDE.md` for proje
 
 ---
 
+## 2026-12-11 — Clean up dead code, tighten and speed up tests, and curate documentation
+
+**Ziel:** Remove obsolete files and WeasyPrint remnants left after the Issue #7 switch to `i-d-e/ride`, refactor the test suite to eliminate redundant full-corpus parses and low-value tests, and align the core documentation with the actual codebase.
+**Erledigt:** Removed `mockup/`, unused `static/images/logo-ide-grey.png`, spec-only `config/element-mapping.yaml` (0 runtime callers) with `tests/test_element_mapping.py`, trivial `tests/test_model.py`, empty local dirs, unused helpers in `src/_corpus.py`, redundant `pdf_available` flags across templates/renderers, and WeasyPrint-only `@bottom-left`/`@bottom-right`/`string-set` rules in `static/css/ride.css`. Fixed `scripts/parity.py` to validate external `i-d-e/ride` TEI/PDF links and wired `RIDE_ROOT` into the six Tier-1 discovery scripts. Refactored `tests/conftest.py` (`corpus_reviews` derives from `corpus_parsed`, added session `jinja_env`), cached RelaxNG/Schematron compilation in `src/validate.py` and `tests/test_pages_schema.py`, merged `test_css_tokens.py` into `test_css_contract.py`, and migrated corpus-looping tests (`test_validate.py`, `test_js_modules.py`, `test_parser_review.py`, `test_parser_datasets.py`, `test_parser_assets.py`, `test_render_oai_pmh.py`) to shared session fixtures. Curated `README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/url-scheme.md`, `src/README.md`, `static/README.md`, `.github/workflows/build.yml`, `knowledge/INDEX.md`, `knowledge/architecture.md`, and `knowledge/workflow.md`.
+**Entscheidungen:** Deleted `config/element-mapping.yaml` because `src.build` never loaded it and `templates/html/partials/render.html` is the single real dispatcher. Kept `knowledge/entscheidungsvorlage-editorial-dataviews.md` untouched pending explicit Human User approval to delete a knowledge document. Kept standard browser `@media print` rules in `static/css/ride.css`.
+**Offen:** Await editorial feedback on Issues #7 and #8; once decided, wire `questionnaire-{se,tc,te}-extended.xml` for Text Collections factsheet labels/help texts and decide on deleting `knowledge/entscheidungsvorlage-editorial-dataviews.md`.
+**Nächster Einstieg:** Integrate editorial feedback from Issues #7 and #8 (extended questionnaire XMLs, wordcloud/`metadata.yaml` paths in `i-d-e/ride`).
+
 ## 2026-12-11 — Read published TEIs and PDFs directly from i-d-e/ride (Issue #7)
 
 **Ziel:** Stop duplicating published TEI files and PDFs in `ride-static` as requested in Issue #7, read the corpus directly from the sibling `i-d-e/ride` checkout, drop WeasyPrint PDF generation, and identify every concrete upstream issue before replying to the editors.

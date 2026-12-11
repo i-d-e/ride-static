@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+import os
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,7 @@ from lxml import etree
 from _tei import XML_ID_ATTR, is_tei_element, localname
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
+TEI_DIR = Path(os.environ.get("RIDE_ROOT", REPO_ROOT.parent / "ride")) / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 # Format patterns extracted from ride.odd's Schematron. Keys are element

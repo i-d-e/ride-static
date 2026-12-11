@@ -181,6 +181,18 @@ def test_validate_review_locations_clean_when_folder_matches_biblscope(tmp_path:
     assert validate_review_locations([(path, review)], corpus_root=tmp_path) == []
 
 
+def test_validate_review_locations_accepts_and_checks_ride_layout(tmp_path: Path):
+    """Master i-d-e/ride layout issue{NN}/{slug}/{slug}-tei.xml passes when matching and flags mismatch."""
+    good = tmp_path / "issue04" / "digitalthoreau" / "digitalthoreau-tei.xml"
+    good.parent.mkdir(parents=True)
+    good.write_text("<TEI/>", encoding="utf-8")
+    assert validate_review_locations([(good, _review("ride.4.2", "4"))], corpus_root=tmp_path) == []
+
+    bad = validate_review_locations([(good, _review("ride.9.1", "9"))], corpus_root=tmp_path)
+    assert len(bad) == 1
+    assert "issues/issue04/" in bad[0]
+
+
 def test_validate_review_locations_flags_wrong_folder(tmp_path: Path):
     """File at issues/5/reviews/ but biblScope says issue 22 — must surface."""
     path = _place(tmp_path, "5", "arendt")

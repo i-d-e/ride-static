@@ -190,7 +190,6 @@ def test_render_drafts_lists_only_drafts_with_noindex(reviews, env, tmp_path):
         _site(),
         env,
         wordcloud_dir=tmp_path,
-        pdf_available=True,
     )
 
     assert "Review workflow examples" in html
@@ -201,7 +200,7 @@ def test_render_drafts_lists_only_drafts_with_noindex(reviews, env, tmp_path):
     assert 'aria-label="Review files"' in html
     assert "/issues/13/draft.sample/factsheet/" in html
     assert "/issues/13/draft.sample/draft.sample.xml" in html
-    assert "/issues/13/draft.sample/draft.sample.pdf" in html
+    assert "PDF unavailable" in html
 
 
 # ── render_tags ───────────────────────────────────────────────────────

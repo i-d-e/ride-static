@@ -4,7 +4,7 @@ Static site for [ride.i-d-e.de](https://ride.i-d-e.de) (RIDE — Reviews in Digi
 
 ## Pipeline
 
-TEI XML → Python/Jinja → HTML/PDF, deployed via GitHub Actions.
+TEI XML (`../ride/issues/`) → Python/Jinja → static HTML, JSON, feeds, OAI-PMH, deployed via GitHub Actions. Published TEI XML and PDF downloads link directly to `i-d-e/ride`.
 
 ## Hard rules
 
@@ -27,11 +27,11 @@ ride-static/
   src/                    Stage 2+ — parser, model, render
     model/                domain types (Review, Person, Editor, …)
     parser/               TEI → domain
-    render/, build.py     html, pdf, aggregations, explore, build CLI
+    render/, build.py     html, factsheet, aggregations, explore, oai, build CLI
                           (refs resolution and asset rewriting live in parser/, not here)
   templates/html/         Jinja templates (incl. explore.html for /data/explore/)
-  static/                 css/, js/ (incl. js/vendor/ for bundled libs), fonts/
-  config/                 element-mapping.yaml, navigation.yaml
+  static/                 css/, js/ (incl. js/vendor/ for bundled libs), images/
+  config/                 navigation.yaml, legacy-findings.json, legacy-urls.json
   pages/                  editorial pages as TEI (editorial, team, imprint, …); profile schema/ride-pages.rng
   content/                editorial Markdown: home widgets, Markdown fallback (about, data charts/questionnaires), factsheet-help/ criteria definitions
   issues/{N}/             TEI corpus, grouped per issue
@@ -76,15 +76,15 @@ Cross-references inside `knowledge/` use **Obsidian wikilinks** (`[[filename]]` 
 
 Generated docs (`data.md`, `schema.md`) must not be edited by hand — changes go into `scripts/render_data.py` / `render_schema.py`. Hand-written docs are the only place where wikilinks may be added directly.
 
-The TEI corpus and schema live **inside this repo**:
+Published TEI reviews, PDFs, and per-issue pictures live in the sibling `i-d-e/ride` repo (`../ride/issues/issue{NN}/{slug}/`, overridable via `RIDE_ROOT`):
 
-- `issues/{N}/reviews/*-tei.xml` and `issues/{N}/reviews/{slug}/review.xml` — the two supported review layouts, grouped by issue number (`biblScope @n`); corpus size is a measured quantity, see `knowledge/data.md`
+- `../ride/issues/issue{NN}/{slug}/{slug}-tei.xml`, `{slug}.pdf`, `pictures/` — published reviews, PDFs, and figures; corpus size is a measured quantity, see `knowledge/data.md`
 - `issues/{N}/metadata.yaml` — per-issue editorial metadata (DOI, editors, contribution order, …)
 - `schema/ride.odd` — RIDE-specific TEI ODD
 - `schema/ride.rng` — compiled RelaxNG used by `src/validate.py`
 - `pages/*.xml` — editorial pages as TEI (the non-review RIDE pages), profile `schema/ride-pages.rng`
 
-Path lookups go through `src/_corpus.py` (`iter_tei_files`, `find_tei`, `CORPUS_ROOT`, `SCHEMA_ODD`, …). Review bundles resolve relative `pictures/` URLs from their own folder. Legacy per-issue pictures still live in the sibling repo `i-d-e/ride` under `../ride/issues/issue{NN}/{slug}/pictures/`; the asset pipeline reads them via `REPO_ROOT.parent / "ride"` and degrades cleanly when the sibling is absent.
+Path lookups go through `src/_corpus.py` (`iter_tei_files`, `find_tei`, `ride_tei_url`, `ride_pdf_url`, `CORPUS_ROOT`, `RIDE_ROOT`, `SCHEMA_ODD`, …). Published TEI XML and PDF downloads link directly to `i-d-e/ride`; figures are copied into `site/` during the build. Local draft review bundles remain under `issues/{N}/reviews/{slug}/review.xml`.
 
 ## Stage 0/1 outputs
 

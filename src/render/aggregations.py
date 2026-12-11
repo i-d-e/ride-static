@@ -202,7 +202,6 @@ def render_drafts(
     site: SiteConfig,
     env: Environment,
     wordcloud_dir: Path = WORDCLOUD_DIR,
-    pdf_available: bool = False,
 ) -> str:
     """Render the local-only index of drafts and their generated wordclouds."""
     drafts = sorted(
@@ -229,7 +228,6 @@ def render_drafts(
         page_url=None,
         reviews=drafts,
         entries=entries,
-        pdf_available=pdf_available,
     )
 
 

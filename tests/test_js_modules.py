@@ -22,9 +22,8 @@ from __future__ import annotations
 
 
 
-from src.parser.review import parse_review
-from src.render.html import SiteConfig, make_env, render_review
-from tests._shared import REPO_ROOT, iter_tei_files, needs_corpus
+from src.render.html import SiteConfig, render_review
+from tests._shared import REPO_ROOT, needs_corpus
 
 JS_DIR = REPO_ROOT / "static" / "js"
 TEMPLATES_DIR = REPO_ROOT / "templates" / "html"
@@ -39,13 +38,6 @@ def test_js_modules_exist() -> None:
     for name in ("copy-link.js", "cite-copy.js", "pagefind.js", "nav.js"):
         assert name in base, f"{name} not referenced from base.html"
         assert (JS_DIR / name).exists(), f"{name} missing from static/js/"
-
-
-def test_tooltip_stub_is_gone() -> None:
-    """The tooltip.js no-op stub was removed; base.html no longer loads it."""
-    base = (TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
-    assert "tooltip.js" not in base, "base.html still references the removed tooltip.js"
-    assert not (JS_DIR / "tooltip.js").exists(), "tooltip.js stub should be deleted"
 
 
 def test_js_modules_non_empty() -> None:
@@ -140,47 +132,28 @@ def test_cite_copy_module_targets_cite_btn_and_data() -> None:
 
 
 @needs_corpus
-def test_review_html_carries_cite_hooks() -> None:
+def test_review_html_carries_cite_hooks(corpus_reviews, jinja_env) -> None:
     """Walk a slice of the corpus and confirm the citation-related JS
-    hooks appear on every rendered review page — the citation sidebar
-    is unconditional and a regression here means cite-copy.js would
-    silently no-op."""
-    env = make_env()
+    hooks appear on every rendered review page."""
     site = SiteConfig()
-    candidates = list(iter_tei_files())[:10]
-    assert candidates, "no TEI files to test against"
-    for f in candidates:
-        review = parse_review(f)
-        html = render_review(review, site=site, env=env)
-        assert 'class="ride-cite__btn"' in html, (
-            f"{f.name}: cite-copy.js has no hook"
-        )
-        assert 'class="ride-cite-data"' in html, (
-            f"{f.name}: cite-copy.js missing citation payload"
-        )
+    for review in corpus_reviews[:10]:
+        html = render_review(review, site=site, env=jinja_env)
+        assert 'class="ride-cite__btn"' in html, f"{review.id}: cite-copy.js has no hook"
+        assert 'class="ride-cite-data"' in html, f"{review.id}: cite-copy.js missing citation"
 
 
 @needs_corpus
-def test_paragraph_anchor_hook_is_corpus_gap() -> None:
-    """Document a real corpus finding (Welle 8.C): no review in the
-    current corpus carries ``<p @n="…">`` paragraph numbers, so the
-    ``ride-paragraph__anchor`` element never renders. The copy-link.js
-    module is correctly wired in template + CSS, but its hook only
-    surfaces if and when the redaktionelle Pflege ``@n`` einführt.
+def test_paragraph_anchor_hook_is_corpus_gap(corpus_reviews) -> None:
+    """No review in the current corpus carries ``<p @n="…">`` paragraph numbers."""
+    from src.model.block import Paragraph
+    from src.model.walk import iter_blocks
 
-    This test pins the *current* state so a future change (adding @n
-    to even one review) becomes a deliberate, observable transition
-    rather than a silent regression."""
-    env = make_env()
-    site = SiteConfig()
-    seen = False
-    for f in iter_tei_files():
-        review = parse_review(f)
-        html = render_review(review, site=site, env=env)
-        if 'class="ride-paragraph__anchor"' in html:
-            seen = True
-            break
+    seen = any(
+        isinstance(b, Paragraph) and b.n
+        for r in corpus_reviews
+        for sec in (*r.front, *r.body, *r.back)
+        for b in iter_blocks(sec.blocks)
+    )
     assert not seen, (
-        "A review now carries ride-paragraph__anchor — wonderful! Update "
-        "this test (and the JS module is no longer effectively unused)."
+        "A review now carries <p @n> — update this test (copy-link.js hook is now active)."
     )

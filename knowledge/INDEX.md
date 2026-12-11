@@ -18,6 +18,7 @@ related:
   - "[[pipeline]]"
   - "[[exploration]]"
   - "[[redirects-feeds]]"
+  - "[[oai-pmh-statisch]]"
   - "[[workflow]]"
   - "[[data]]"
   - "[[schema]]"
@@ -84,7 +85,7 @@ The parallel sub-blocks at the end of a review â€” References, Figures, Notes â€
 
 ### Element-Mapping
 
-The presentation reference in `config/element-mapping.yaml` records domain classes, template paths and CSS classes. The runtime dispatcher in `templates/html/partials/render.html` implements the binding. Presentation changes edit the dispatcher and CSS and update the tested YAML reference. New structural semantics also require model and parser changes. Defined in [[architecture#Element-Mapping (declarative)]].
+The runtime dispatcher in `templates/html/partials/render.html` binds each immutable domain dataclass (`Block`/`Inline`) to its HTML structure and BEM CSS classes in `static/css/ride.css`. New structural semantics require a dataclass and parser branch before adding a dispatcher case.
 
 ### K-Ref
 

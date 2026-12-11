@@ -9,15 +9,25 @@ of these requirements break the test.
 
 from __future__ import annotations
 
+import re
 
 from tests._shared import REPO_ROOT
 
 RIDE_CSS = REPO_ROOT / "static" / "css" / "ride.css"
 EXPLORE_TMPL = REPO_ROOT / "templates" / "html" / "explore.html"
+TOKEN_DEF = re.compile(r"(--ride-[a-z0-9-]+)\s*:")
+TOKEN_REF = re.compile(r"var\(\s*(--ride-[a-z0-9-]+)")
 
 
 def _css() -> str:
     return RIDE_CSS.read_text(encoding="utf-8")
+
+
+def test_every_referenced_ride_token_is_defined():
+    """Every ``var(--ride-*)`` custom property referenced in ride.css is defined."""
+    css = _css()
+    undefined = sorted(set(TOKEN_REF.findall(css)) - set(TOKEN_DEF.findall(css)))
+    assert not undefined, f"undefined --ride tokens referenced: {undefined}"
 
 
 def test_explore_styles_live_in_the_stylesheet_not_inline():
@@ -79,57 +89,17 @@ def test_tag_pills_meet_target_size_minimum():
 
 
 def test_print_stylesheet_hides_chrome_and_shows_doi():
-    """Phase 14 print stylesheet drives the WeasyPrint output.
-
-    Four load-bearing rules:
-      - chrome (nav, sidebar, footer) is suppressed so the PDF is
-        body-only;
-      - .ride-review__doi-print flips from display:none to display:block
-        in print so the DOI lands on page 1 (requirements A6);
-      - @page sets paper size + margins for a predictable PDF.
-      - screen-only grids become blocks so long references paginate at full width.
-    """
+    """Browser print stylesheet strips chrome and surfaces the DOI line."""
     css = _css()
     print_block_start = css.find("@media print")
     assert print_block_start != -1
-    # Slice generously — the @media block contains nested rules with
-    # their own braces, so we just take everything from @media print to
-    # the next top-level marker.
     block = css[print_block_start:]
     assert "@page" in block
     assert ".ride-sidebar" in block
-    # display:block on the DOI line is the load-bearing flip.
     assert ".ride-review__doi-print" in block
     assert "display: block" in block
     assert ".ride-page { display: block; }" in block
     assert ".ride-apparate { display: block; }" in block
-
-
-def test_print_running_footers_declare_page_number_and_citeline():
-    """PDF running footers (parity with the legacy PDF chain).
-
-    Each WeasyPrint page carries a page number bottom-right and a
-    citation line bottom-left. The citation string is captured from
-    the print-only DOI paragraph via ``string-set: citeline`` and
-    emitted in ``@bottom-left`` via ``string(citeline)``; the page
-    number uses ``counter(page)`` in ``@bottom-right``. On non-review
-    pages the string is never set, so ``string()`` renders empty
-    (no crash).
-    """
-    css = _css()
-    block = css[css.find("@media print") :]
-    assert "@bottom-right" in block
-    assert "counter(page)" in block
-    assert "@bottom-left" in block
-    assert "string(citeline)" in block
-    # The string-set source must exist on the DOI print paragraph.
-    doi_rule_start = block.find(".ride-review__doi-print {")
-    assert doi_rule_start != -1
-    doi_rule = block[doi_rule_start : block.find("}", doi_rule_start)]
-    assert "string-set: citeline" in doi_rule
-    # The source element the string-set targets exists in the template.
-    review_tmpl = (REPO_ROOT / "templates" / "html" / "review.html").read_text(encoding="utf-8")
-    assert 'class="ride-review__doi-print"' in review_tmpl
 
 
 def test_review_artifacts_and_factsheet_have_component_styles():

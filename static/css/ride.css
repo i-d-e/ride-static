@@ -1382,33 +1382,17 @@ table.xp-table td.xp-td-title a { display: inline-block; max-width: 360px; overf
 }
 
 /* Print-only DOI line in the review header — hidden on screen, shown
-   when the page is rendered to PDF via WeasyPrint (requirements A6:
-   DOI on the first page). The Meta sidebar carries the DOI for web
-   readers; in print, the sidebar is suppressed. */
+   when the page is printed from the browser. The Meta sidebar carries
+   the DOI for web readers; in print, the sidebar is suppressed. */
 .ride-review__doi-print { display: none; }
 
-/* ─── 8. Print stylesheet (Phase 14) ─────────────────────────────────── */
+/* ─── 8. Browser print stylesheet ────────────────────────────────────── */
 
-/* Used by the browser's Drucken-Dialog and by WeasyPrint when generating
-   the per-review PDF. Strips chrome, drops the sidebar, surfaces the
-   first-page DOI line. WeasyPrint honours @page, page margins and
-   page-break-* properties — kept simple here; tune per-template if a
-   review's tables overflow. */
+/* Strips chrome, drops the sidebar, and surfaces the first-page DOI line
+   when readers print a review from their browser. */
 @media print {
   @page {
     size: A4; margin: 18mm 16mm;
-    /* Running footers (parity with the legacy PDF chain). string(citeline)
-       is the DOI line captured below; on non-review pages the string is
-       never set, so string() yields empty and the box renders blank
-       rather than crashing. counter(page) is always available. */
-    @bottom-left {
-      content: string(citeline);
-      font-size: 8pt; color: var(--ride-fg-tertiary);
-    }
-    @bottom-right {
-      content: "Page " counter(page);
-      font-size: 8pt; color: var(--ride-fg-tertiary);
-    }
   }
   body {
     font-size: 10.5pt;
@@ -1455,10 +1439,6 @@ table.xp-table td.xp-td-title a { display: inline-block; max-width: 360px; overf
   .ride-review__doi-print {
     display: block; margin: 0 0 var(--ride-space-4) 0;
     font-size: 9.5pt; color: var(--ride-fg-secondary);
-    /* Feed the bottom-left running footer. WeasyPrint captures the
-       element's text content (e.g. "DOI: 10.xxxx/...") as the named
-       string; must not be display:none for string-set to fire. */
-    string-set: citeline content();
   }
   a { color: inherit; text-decoration: none; }
   h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }

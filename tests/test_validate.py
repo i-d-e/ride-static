@@ -108,33 +108,36 @@ def test_invalid_legacy_review_remains_a_warning(tmp_path: Path) -> None:
 # -- Real-corpus smoke ----------------------------------------------------
 
 
+@pytest.fixture(scope="module")
+def corpus_validation_report() -> ValidationReport:
+    return validate_corpus()
+
+
 @needs_corpus
 @needs_schema
-def test_real_corpus_validation_produces_a_report() -> None:
+def test_real_corpus_validation_produces_a_report(
+    corpus_validation_report: ValidationReport,
+) -> None:
     """The validator runs over the full corpus without raising and
     returns a ValidationReport whose counts add up correctly."""
-    report = validate_corpus()
+    report = corpus_validation_report
     assert isinstance(report, ValidationReport)
     expected_count = len(list(iter_tei_files()))
     assert report.files_checked == expected_count
-    # files_valid + files_with_errors should equal files_checked
-    # (warnings don't count against valid; only XML parse errors do).
     assert report.files_valid + report.files_with_errors == report.files_checked
-    # The corpus has known drift, so we expect some findings — but no
-    # XML parse errors (the parser tests would have caught those first).
     assert report.findings, "expected at least some warnings from corpus drift"
     assert not report.has_errors, "no review should fail XML parsing"
 
 
 @needs_corpus
 @needs_schema
-def test_real_corpus_validation_to_dict_round_trips() -> None:
+def test_real_corpus_validation_to_dict_round_trips(
+    corpus_validation_report: ValidationReport,
+) -> None:
     """``ValidationReport.to_dict`` produces a JSON-serialisable shape."""
     import json
 
-    report = validate_corpus()
-    payload = report.to_dict()
-    # Round-trip through JSON to confirm everything is serialisable.
+    payload = corpus_validation_report.to_dict()
     json.dumps(payload, ensure_ascii=False)
     expected_count = len(list(iter_tei_files()))
     assert payload["files_checked"] == expected_count

@@ -22,14 +22,13 @@ Internal links are always relative to the site root (`/`); the base prefix is ad
 ```
 /issues/{issue_no}/{review_id}/
 /issues/{issue_no}/{review_id}/index.html
-/issues/{issue_no}/{review_id}/{review_id}.pdf
-/issues/{issue_no}/{review_id}/{review_id}.xml
+/issues/{issue_no}/{review_id}/factsheet/
 /issues/{issue_no}/{review_id}/figures/{filename}
 ```
 
-`{review_id}` is the TEI file basename without the `-tei.xml` suffix. Example: `1641-tei.xml` becomes `1641`. This matches the existing eXist-based scheme so external citations remain stable.
+Published reviews link their TEI XML and PDF downloads directly to the master files in [i-d-e/ride](https://github.com/i-d-e/ride) (`https://raw.githubusercontent.com/i-d-e/ride/master/issues/issue{NN}/{slug}/{slug}-tei.xml` and `{slug}.pdf`) instead of duplicating them into `site/`. Local draft bundles outside `i-d-e/ride` still emit a sibling `/issues/{issue_no}/{review_id}/{review_id}.xml`.
 
-`{issue_no}` is the integer issue number from `<seriesStmt>/<biblScope/@n>` in the TEI header.
+`{review_id}` is the canonical `TEI/@xml:id` (for published reviews `ride.{issue}.{n}`, matching the registered DOI). `{issue_no}` is the integer issue number from `<seriesStmt>/<biblScope/@n>` in the TEI header.
 
 ## In-review anchors
 

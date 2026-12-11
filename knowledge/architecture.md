@@ -195,12 +195,7 @@ Anything not yet listed but unknown should raise — silent coercion is forbidde
 
 ## Renderers
 
-Two output formats share the domain model:
-
-- **`render/html.py`** — Jinja templates in `templates/html/`. Visual and interaction design is fixed in [[interface]]; templates implement that spec mechanically.
-- **`render/pdf.py`** — PDF per review via WeasyPrint, per [[specification#A6 PDF-Pfad]]. The PDF pass reuses the already-rendered `index.html` and relies on the `@media print` block in `static/css/ride.css` to strip chrome (nav, sidebar, WIP-Banner) and surface a print-only DOI line on page 1. **No second template tree, no second render pass.** The lazy WeasyPrint import in `render_review_pdf` lets the build skip cleanly on hosts without Pango/Cairo (typical Windows dev) — only CI (with the GTK apt packages) actually emits PDFs. Tagged PDF is the default. WeasyPrint 69 raises `Table wrapper without a table` while tagging four historical reviews; for this identified engine failure the renderer retries that review without tags and emits a warning. Other PDF failures remain hard build failures.
-
-The print-only DOI line is its own small design pattern worth naming. The Meta sidebar exposes the DOI to web readers but is hidden in print, so without intervention the PDF would have no DOI on page 1. The fix is a `<p class="ride-review__doi-print">` directly under the review header that defaults to `display: none` and flips to `display: block` inside `@media print`. Two cooperating tests pin the contract without needing WeasyPrint at all (HTML-rendertest pinns the `<p>`, CSS-contract-test pinns the `display: block`); the integration test only confirms the WeasyPrint chain runs.
+HTML rendering (`render/html.py`, `render/factsheet.py`, `render/aggregations.py`) uses Jinja templates in `templates/html/`. Visual and interaction design is fixed in [[interface]]; templates implement that spec mechanically. Published reviews do not generate PDFs in `ride-static` — their PDF and TEI XML downloads link directly to the master files in `i-d-e/ride` (built by the editors' own PDF workflow). Browser printing is handled by the `@media print` block in `static/css/ride.css`, which strips navigation/sidebar chrome and surfaces the print-only DOI line (`<p class="ride-review__doi-print">`).
 
 Templates are dumb: they format `Review`/`Section`/`Block` instances and never reach into XML. Apparate-Block layout (References, Figures, Notes as parallel sub-blocks) lives in the renderer, not the model — see [[interface#6 Apparate als parallele Blöcke]].
 
@@ -238,9 +233,9 @@ Charts are not a template: `render/charts.py` emits inline SVG directly.
 
 The page-type set follows [[interface#4 Layout-Architektur]]; the parallel apparate block follows [[interface#6 Apparate als parallele Blöcke]].
 
-### Wordcloud thumbnails (vendored source assets)
+### Wordcloud thumbnails
 
-The per-review wordcloud thumbnails under `static/images/wordclouds/{review_id}.{ext}` are consumed by `render/aggregations.py` (`_wordcloud_url`) and shown on issue and aggregation entries. They are git-tracked and treated as **vendored source assets**. They originate upstream, no build step in this repo reproduces them, and there is no generator here to regenerate them from the corpus. A review without a matching image renders its entry without a thumbnail, so the fallback is graceful and the set may stay partial. If the generation ever moves in-repo, that fallback stays but the assets become build output.
+The per-review wordcloud thumbnails under `static/images/wordclouds/{review_id}.{ext}` are consumed by `render/aggregations.py` (`_wordcloud_url`) and shown on issue and aggregation entries. `scripts/wordclouds.py` generates deterministic thumbnails from `//tei:body//text()` with a fixed seed; the build invokes it automatically for local review bundles, while published reviews use committed thumbnails until wordclouds move into `i-d-e/ride`. A review without a matching image renders gracefully without a thumbnail.
 
 ## Search and cross-references
 

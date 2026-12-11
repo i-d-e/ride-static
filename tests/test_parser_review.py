@@ -13,7 +13,7 @@ from __future__ import annotations
 from src.model.review import Review
 from src.parser.review import parse_review
 from src._corpus import find_tei
-from tests._shared import iter_tei_files, needs_corpus
+from tests._shared import needs_corpus
 
 
 pytestmark = needs_corpus
@@ -125,20 +125,15 @@ def test_parse_review_reads_bundle_draft_status():
 # -- Corpus-wide smoke ----------------------------------------------------
 
 
-def test_smoke_real_corpus_all_reviews_parse_through_parse_review() -> None:
-    """End-to-end: every review file parses without raising, and every
-    review has at least one body section. Aggregate magnitudes pin the
-    inventory's documented counts (874 figures, 1926 notes corpus-wide)
-    with headroom for parser drift."""
-    files = list(iter_tei_files())
-    assert len(files) >= 100
+def test_smoke_real_corpus_all_reviews_parse_through_parse_review(corpus_reviews) -> None:
+    """Every review in the corpus parses with an id, body, and expected aggregate magnitudes."""
+    assert len(corpus_reviews) >= 100
     figure_count_total = 0
     note_count_total = 0
-    for f in files:
-        review = parse_review(f)
+    for review in corpus_reviews:
         assert isinstance(review, Review)
-        assert review.id, f"{f.name} produced an empty xml:id"
-        assert review.body, f"empty body in {f.name}"
+        assert review.id, "review produced an empty xml:id"
+        assert review.body, f"empty body in {review.id}"
         figure_count_total += len(review.figures)
         note_count_total += len(review.notes)
     assert figure_count_total >= 800

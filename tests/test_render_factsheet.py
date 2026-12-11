@@ -134,14 +134,15 @@ def test_humanize_label():
 
 
 def test_render_factsheet_contains_block_headings():
-    html = render_factsheet(_review_with_factsheet())
+    pdf = "https://raw.githubusercontent.com/i-d-e/ride/master/issues/issue21/makingandknowing/makingandknowing.pdf"
+    html = render_factsheet(_review_with_factsheet(), pdf_url=pdf)
     assert "Reviewed resource" in html
     assert "People" in html
     assert "Questionnaire" in html
     assert 'aria-label="Review files"' in html
     assert 'aria-current="page">Factsheet' in html
     assert 'href="../ride.21.4.xml"' in html
-    assert 'href="../ride.21.4.pdf"' in html
+    assert f'href="{pdf}"' in html
 
 
 def test_render_draft_factsheet_uses_solo_layout_and_draft_metadata():

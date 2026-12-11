@@ -21,8 +21,6 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from src._corpus import iter_tei_files
-from src.parser.review import parse_review
 from src.render.oai_formats import datestamp
 from src.render.oai_pmh import (
     PREFIXES,
@@ -47,13 +45,9 @@ RECORDED = ("ride.4.2", "ride.6.2", "ride.4.4", "ride.16.0")
 
 
 @pytest.fixture(scope="module")
-def corpus() -> dict[str, Review]:
+def corpus(corpus_reviews) -> dict[str, Review]:
     wanted = set(RECORDED)
-    out = {}
-    for path in iter_tei_files():
-        review = parse_review(path)
-        if review.id in wanted:
-            out[review.id] = review
+    out = {r.id: r for r in corpus_reviews if r.id in wanted}
     if len(out) != len(wanted):
         pytest.skip("recorded reviews not in corpus")
     return out
@@ -147,12 +141,12 @@ def test_datestamp_widens_to_day_granularity(date: str, stamp: str) -> None:
 
 
 @needs_corpus
-def test_router_fixture_is_current_build_output(tmp_path: Path) -> None:
+def test_router_fixture_is_current_build_output(tmp_path: Path, corpus_parsed) -> None:
     """tests/oai-router.test.mjs runs on a snapshot written by write_oai_pmh;
     regenerate it and compare, so the router is tested against real output."""
     reviews = [
-        parse_review(p)
-        for p in iter_tei_files()
+        review
+        for p, review in corpus_parsed
         if (p.parent.parent.name, p.name)
         in {("issue04", "digitalthoreau-tei.xml"), ("issue16", "editorial-tei.xml")}
     ]

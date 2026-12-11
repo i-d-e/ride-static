@@ -15,7 +15,7 @@ uv run python -m pytest tests/
 uvx pre-commit install
 ```
 
-The TEI corpus ships in this repo under `issues/{N}/reviews/`, no separate clone is needed. Per-issue **picture assets** still live in `i-d-e/ride`; clone it as a sibling (`git clone <ride-corpus-repo> ../ride`) only if you need figures to render in the local build — the pipeline degrades cleanly without it.
+Published TEI reviews, PDFs, and pictures live in the sibling data repository `i-d-e/ride`. Clone it alongside (`git clone https://github.com/i-d-e/ride.git ../ride`, or set `RIDE_ROOT`) to run full builds and real-corpus tests; unit tests skip cleanly when it is absent.
 
 ## Repository layout
 
@@ -23,9 +23,8 @@ See `CLAUDE.md` for the layout reference. In short:
 
 - `scripts/` — Stage 0/1 discovery and knowledge generation. Each script exposes `run(...)` for testing and a `main()` that writes to `inventory/` or `knowledge/`.
 - `src/parser/` and `src/model/` — Stage 2 TEI-to-domain parsing, immutable dataclasses.
-- `src/render/` — Stage 3 onwards, HTML and PDF.
+- `src/render/` — Stage 3 onwards, HTML, factsheets, aggregations, feeds, OAI-PMH, JSON-LD.
 - `templates/html/` — Jinja templates, dumb (consume domain objects, never XML).
-- `config/element-mapping.yaml` — tested presentation reference for the dispatcher templates and CSS classes; the build does not load this file.
 - `pages/` — editorial pages as TEI, validated against `schema/ride-pages.rng`. This is the build default for the non-review pages.
 - `content/` — editorial Markdown fallback and home widgets. Issue configurations live at `issues/{N}/metadata.yaml`.
 - `tests/` — pytest, run from repo root with `uv run python -m pytest tests/`.
@@ -36,7 +35,7 @@ See `CLAUDE.md` for the layout reference. In short:
 
 These are the project's non-negotiables. Codified for clarity, not for ceremony.
 
-- **TDD.** Every script and parser module ships with pytest. Integration tests drive off the real corpus shipped under `issues/{N}/reviews/`; pure-function unit tests may use synthetic inputs.
+- **TDD.** Every script and parser module ships with pytest. Integration tests drive off the real corpus in `../ride/issues/` (`corpus_reviews` / `corpus_parsed` fixtures); pure-function unit tests may use synthetic inputs.
 - **`knowledge/` stays clean.** Hand-written and generated `.md` only. No JSON, no scripts, no notebooks. Cross-references between knowledge docs use `[[wikilink]]` notation.
 - **`inventory/` is gitignored.** Always regeneratable from scripts. Never edit by hand.
 - **Anomalies are explicit.** Known data quirks become named branches in the parser. Unknown ones must raise.
@@ -71,7 +70,7 @@ If a documented decision conflicts with the code, fix the code. If the code is r
 
 ## Adding things
 
-- **A new TEI element or variant** — see `docs/extending.md`. Presentation variants edit the dispatcher template and CSS together with the tested `config/element-mapping.yaml` reference. The build does not load that mapping. Structural additions also need a dataclass and parser.
+- **A new TEI element or variant** — see `docs/extending.md`. Presentation variants edit `templates/html/partials/render.html` and `static/css/ride.css`. Structural additions also need a dataclass and parser.
 - **A new editorial page** — add a TEI file under `pages/` that validates against `schema/ride-pages.rng`; its location decides the URL section. See `docs/extending.md` (Editorial pages) and `docs/url-scheme.md`. The Markdown under `content/` is only the `--no-tei-editorials` fallback.
 - **A new test** — name it `tests/test_<thing>.py` and run `uv run python -m pytest tests/test_<thing>.py -v`.
 
@@ -94,7 +93,7 @@ The build generates wordclouds for review bundles into `site/static/images/wordc
 ```sh
 uv run python scripts/wordclouds.py --review <slug>
 # or by path:
-uv run python scripts/wordclouds.py issues/<N>/reviews/<slug>-tei.xml
+uv run python scripts/wordclouds.py ../ride/issues/issue01/nietzschesource/nietzschesource-tei.xml
 ```
 
 The generator extracts `//tei:body//text()`, applies a language-specific stopword list (`scripts/wordcloud-assets/stopwords_{de,en,fr}.txt`, ported from `i-d-e/ride-scripts`; other languages fall back to the library's built-in list), renders through a silhouette mask (`scripts/wordcloud-assets/cloud_mask.png`) with a fixed `random_state`, and writes `{review_id}.png`. The fixed seed makes repeated output byte-identical.

@@ -1,24 +1,27 @@
 """Build CLI — ``python -m src.build``.
 
-Walks the in-repo ``issues/*/reviews/`` corpus, parses every TEI file
-into a :class:`~src.model.review.Review`, and writes the full static
-site tree under ``site/``: per-review HTML at
-``issues/{issue}/{review_id}/index.html`` plus the original TEI as a
-download sibling, optional WeasyPrint PDF (``--pdf``), editorial pages
-from ``pages/*.xml`` (TEI; ``content/*.md`` as fallback), aggregation pages (issues, tags, reviewers,
-resources), the static asset tree, the OAI-PMH snapshot, the corpus
-JSON dump, the sitemap, the redirect stubs, and the build report at
+Walks the master TEI corpus in the sibling ``i-d-e/ride`` repository
+(``../ride/issues/issue{NN}/{slug}/{slug}-tei.xml``; overridable via
+``RIDE_ROOT``) plus any local draft bundles under ``issues/*/reviews/``,
+parses every TEI file into a :class:`~src.model.review.Review`, and writes
+the full static site tree under ``site/``: per-review HTML and factsheets
+at ``issues/{issue}/{review_id}/`` linking directly to the master TEI XML
+and PDF in ``i-d-e/ride``, editorial pages from ``pages/*.xml`` (TEI;
+``content/*.md`` as fallback), aggregation pages (issues, tags, reviewers,
+resources), the static asset tree, the OAI-PMH snapshot, the corpus JSON
+dump, the sitemap, the redirect stubs, and the build report at
 ``site/api/build-info.json``.
 
 The build runs in two passes: parse all reviews first (so the navigation
 YAML can resolve its data-driven Issues dropdown against the full
 corpus), then render every page. RelaxNG validation runs by default
-with the selected ODD Schematron profile before the report is written; ``--no-validate`` skips it.
+with the selected ODD Schematron profile before the report is written;
+``--no-validate`` skips it.
 
 Usage:
 
     python -m src.build                           # build every review into site/
-    python -m src.build --pdf                     # also produce a per-review PDF via WeasyPrint
+    python -m src.build --include-drafts          # also render local draft previews
     python -m src.build --linkcheck               # probe external bibliography URLs (slow, off by default)
     python -m src.build --matomo-url … --matomo-site-id …   # emit the cookieless tracker snippet
     python -m src.build --reviews 5               # build only the first N reviews — for quick iteration
@@ -298,13 +301,11 @@ def _render_review(
 
     xml_url = ride_tei_url(path, ride_root=RIDE_ROOT)
     pdf_url = ride_pdf_url(path, ride_root=RIDE_ROOT)
-    pdf_available = bool(pdf_url)
 
     html = render_review(
         review,
         site=site,
         env=env,
-        pdf_available=pdf_available,
         xml_url=xml_url,
         pdf_url=pdf_url,
     )
@@ -320,7 +321,6 @@ def _render_review(
                 review,
                 site=site,
                 env=env,
-                pdf_available=pdf_available,
                 xml_url=xml_url,
                 pdf_url=pdf_url,
             ),
@@ -333,7 +333,7 @@ def _render_review(
         shutil.copyfile(path, target_xml)
 
     pdf_missing = (xml_url is not None) and (pdf_url is None)
-    return pdf_available, pdf_missing
+    return bool(pdf_url), pdf_missing
 
 
 def _site_with_navigation(site: SiteConfig, reviews: tuple[Review, ...]) -> SiteConfig:
@@ -931,7 +931,6 @@ def build(
                 site=site,
                 env=env,
                 wordcloud_dir=out_root / "static" / "images" / "wordclouds",
-                pdf_available=False,
             ),
             encoding="utf-8",
         )

@@ -44,43 +44,40 @@ STABLE_ISSUE = "21"
 
 
 @pytest.fixture(scope="session")
-def corpus_reviews():
-    """Every corpus review, parsed once via the real parser.
-
-    Skips when the in-repo corpus is absent (partial checkout)."""
-    from src._corpus import iter_tei_files
-    from src.parser.review import parse_review
-
-    files = list(iter_tei_files())
-    if not files:
-        pytest.skip("in-repo TEI corpus not present")
-    return tuple(parse_review(p) for p in files)
-
-
-@pytest.fixture(scope="session")
 def corpus_parsed():
-    """Every review as a ``(path, Review)`` pair, for consumers that need
-    the source path (location / id-vs-DOI validators, redirect slugs)."""
+    """Every review as a ``(path, Review)`` pair, parsed once per session."""
     from src._corpus import iter_tei_files
     from src.parser.review import parse_review
 
     files = list(iter_tei_files())
     if not files:
-        pytest.skip("in-repo TEI corpus not present")
+        pytest.skip("TEI corpus not present")
     return tuple((p, parse_review(p)) for p in files)
 
 
 @pytest.fixture(scope="session")
-def corpus_review():
-    """One stable, metadata-rich review (makingandknowing / ride.21.4)."""
-    from src._corpus import find_tei
-    from src.parser.review import parse_review
+def corpus_reviews(corpus_parsed):
+    """Every corpus review, derived from ``corpus_parsed`` without reparsing."""
+    return tuple(r for _, r in corpus_parsed)
 
-    try:
-        path = find_tei(STABLE_SLUG)
-    except FileNotFoundError:
-        pytest.skip(f"stable fixture review {STABLE_SLUG!r} not in corpus")
-    return parse_review(path)
+
+@pytest.fixture(scope="session")
+def corpus_review(corpus_parsed):
+    """One stable, metadata-rich review (makingandknowing / ride.21.4)."""
+    from src._corpus import review_slug
+
+    for path, review in corpus_parsed:
+        if review_slug(path) == STABLE_SLUG:
+            return review
+    pytest.skip(f"stable fixture review {STABLE_SLUG!r} not in corpus")
+
+
+@pytest.fixture(scope="session")
+def jinja_env():
+    """Shared Jinja2 Environment compiled once per test session."""
+    from src.render.html import make_env
+
+    return make_env()
 
 
 @pytest.fixture(scope="session")

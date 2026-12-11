@@ -1,22 +1,18 @@
 # Single-workflow build and deploy for ride.i-d-e.de — per
-# specification.md N10 (one workflow file) and pipeline.md "GitHub Actions
-# workflow (Phase 15)".
+# specification.md N10 (one workflow file) and pipeline.md.
 #
-# The TEI corpus and schema live in this repo under issues/{N}/reviews/
-# and schema/. Per-issue pictures still live in i-d-e/ride under
-# issues/issue{NN}/{slug}/pictures/ and are pulled in via the asset pipeline.
-# The picture sibling is checked out alongside so REPO_ROOT.parent / "ride"
-# resolves at build time; when pictures move into this repo too, the second
-# checkout can drop.
+# Published TEI reviews, PDFs, and per-issue pictures live in the master
+# data repository i-d-e/ride under issues/issue{NN}/{slug}/, checked out
+# alongside so REPO_ROOT.parent / "ride" resolves at build time. Schema,
+# editorial TEI pages, templates, fallback issue metadata, and local draft
+# bundles live in this repository.
 #
 # Triggers:
-#   - push to main (TEI corpus, content, pipeline code — see paths below)
+#   - push to main (pipeline code, templates, editorial pages, schema)
 #   - manual dispatch from the Actions tab
-#   - repository_dispatch from the two companion repositories, whose pushes
-#     do not reach this repo on their own: i-d-e/ride (picture updates)
-#     fires `corpus-updated`, i-d-e/ride-editors (work in progress) fires
-#     `editors-updated`. Each carries a one-file sender workflow;
-#     templates and install steps live in docs/upstream-workflows/.
+#   - repository_dispatch from the companion repositories: i-d-e/ride fires
+#     `corpus-updated`, i-d-e/ride-editors fires `editors-updated`. Templates
+#     and install steps live in docs/upstream-workflows/.
 
 name: build
 

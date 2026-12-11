@@ -92,7 +92,7 @@
       {%- endif %}
     </header>
 
-    {{ af.review_artifacts(review, current="review", pdf_available=pdf_available, xml_url=xml_url, pdf_url=pdf_url) }}
+    {{ af.review_artifacts(review, current="review", xml_url=xml_url, pdf_url=pdf_url) }}
 
     {#- Print-only identity line. It supplies both the first-page identifier
         and the running footer when the web sidebar is removed. -#}

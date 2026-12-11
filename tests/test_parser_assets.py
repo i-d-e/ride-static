@@ -29,7 +29,6 @@ from src.parser.assets import (
 )
 from src.parser.review import parse_review
 from src._corpus import find_tei
-from tests._shared import iter_tei_files
 
 
 _RIDE_ROOT = Path(__file__).resolve().parent.parent.parent / "ride"
@@ -287,20 +286,15 @@ def test_unparseable_url_branch_documented(tmp_path) -> None:
 
 
 @pytestmark_corpus
-def test_smoke_real_corpus_asset_report_consistent(tmp_path) -> None:
+def test_smoke_real_corpus_asset_report_consistent(tmp_path, corpus_reviews) -> None:
     """For every review, copied + missing + unparseable buckets account for
-    every figure that has a ``graphic_url``. Code-example figures
-    (graphic_url=None) do not enter any bucket.
-
-    Uses copy=False to avoid duplicating ~800 images on disk during the
-    test run.
+    every figure that has a ``graphic_url``. Uses copy=False to avoid
+    duplicating ~800 images on disk during the test run.
     """
-    files = list(iter_tei_files())
     total_with_url = 0
     bucket_total = 0
     site_root = tmp_path / "site"
-    for f in files:
-        review = parse_review(f)
+    for review in corpus_reviews:
         new_review, report = rewrite_figure_assets(
             review,
             _RIDE_ROOT,
@@ -309,10 +303,7 @@ def test_smoke_real_corpus_asset_report_consistent(tmp_path) -> None:
         )
         total_with_url += sum(1 for fig in review.figures if fig.graphic_url)
         bucket_total += len(report.copied) + len(report.missing) + len(report.unparseable)
-        # Site-relative URL form when the rewrite happened.
         for fig in new_review.figures:
             if fig.graphic_url and fig.graphic_url.startswith("/issues/"):
                 assert fig.graphic_url.startswith(f"/issues/{review.issue}/{review.id}/figures/")
     assert bucket_total == total_with_url, (bucket_total, total_with_url)
-    # Most of the corpus is present on disk — ~46 missing out of ~830.
-    # No need to pin an exact number; just confirm the dominant case works.

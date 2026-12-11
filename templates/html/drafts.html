@@ -26,7 +26,6 @@
         {{ ie.issue_entry(entry.review, site, entry.abstract_excerpt, entry.wordcloud_url) }}
         {{ af.review_artifacts(
           entry.review,
-          pdf_available=pdf_available,
           root=site.base_url ~ '/issues/' ~ entry.review.issue ~ '/' ~ entry.review.id ~ '/'
         ) }}
       </div>

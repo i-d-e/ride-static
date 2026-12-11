@@ -101,10 +101,6 @@ def iter_draft_bundles(root: Path = LOCAL_ISSUES_ROOT) -> Iterator[Path]:
     yield from sorted(files, key=lambda path: _issue_sort_key(path, root))
 
 
-def list_tei_files(root: Path = CORPUS_ROOT) -> list[Path]:
-    return list(iter_tei_files(root))
-
-
 def find_tei(slug: str, root: Path = CORPUS_ROOT) -> Path:
     """Resolve a review slug or legacy filename to its TEI source."""
     matches = [
@@ -115,11 +111,6 @@ def find_tei(slug: str, root: Path = CORPUS_ROOT) -> Path:
     if len(matches) > 1:
         raise ValueError(f"Review slug is ambiguous in corpus: {slug}")
     raise FileNotFoundError(f"TEI review not found in corpus: {slug}")
-
-
-def corpus_available(root: Path = CORPUS_ROOT) -> bool:
-    """True iff at least one TEI file exists under ``root``."""
-    return any(iter_tei_files(root))
 
 
 def is_ride_corpus_file(path: Path, *, ride_root: Path = RIDE_ROOT) -> bool:

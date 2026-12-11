@@ -19,6 +19,7 @@ import argparse
 import sys
 from copy import deepcopy
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -185,6 +186,16 @@ def validate_file(
     return findings
 
 
+@lru_cache(maxsize=4)
+def _cached_rng(path: Path, mtime_ns: int) -> etree.RelaxNG:
+    return etree.RelaxNG(etree.parse(str(path)))
+
+
+@lru_cache(maxsize=4)
+def _cached_schematron(path: Path, mtime_ns: int) -> isoschematron.Schematron:
+    return compile_schematron(path)
+
+
 def validate_corpus(
     tei_dir: Path = DEFAULT_TEI_DIR,
     rng_path: Path = DEFAULT_RNG,
@@ -194,9 +205,10 @@ def validate_corpus(
         raise FileNotFoundError(
             f"RelaxNG schema not found: {rng_path}. Expected schema/ride.rng in the repo root."
         )
-    rng_doc = etree.parse(str(rng_path))
-    rng_validator = etree.RelaxNG(rng_doc)
-    schematron_validator = compile_schematron()
+    resolved_rng = rng_path.resolve()
+    rng_validator = _cached_rng(resolved_rng, resolved_rng.stat().st_mtime_ns)
+    resolved_odd = DEFAULT_ODD.resolve()
+    schematron_validator = _cached_schematron(resolved_odd, resolved_odd.stat().st_mtime_ns)
 
     report = ValidationReport()
     files = list(iter_tei_files(tei_dir))

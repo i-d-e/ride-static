@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+import os
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ from _tei import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
+TEI_DIR = Path(os.environ.get("RIDE_ROOT", REPO_ROOT.parent / "ride")) / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 

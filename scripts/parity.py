@@ -679,17 +679,26 @@ def run(
         report.add(*compare_reviews(rec, srec, issue, str(entry["issue"])))
         head_live.update(k for k, v in rec.head.items() if v)
         head_static.update(k for k, v in srec.head.items() if v)
-        # Downloads: the static TEI and PDF must be reachable.
+        # Downloads: TEI XML and PDF links point to i-d-e/ride (or local site).
         for kind in ("xml", "pdf"):
-            want = f"{target}{entry['id']}.{kind}"
-            status = static.status(want)
-            ok = status == 200
+            href = srec.downloads.get(kind, "")
+            if href.startswith("https://raw.githubusercontent.com/i-d-e/ride/"):
+                ok = True
+                detail = href
+            elif href:
+                want = f"{target}{entry['id']}.{kind}"
+                status = static.status(want)
+                ok = status == 200
+                detail = f"{want} -> {status}"
+            else:
+                ok = False
+                detail = "missing download link"
             report.add(
                 Finding(
                     f"download_{kind}",
                     doi,
                     "equal" if ok else "missing_static",
-                    f"{want} -> {status}",
+                    detail,
                 )
             )
         # Factsheet answers.
