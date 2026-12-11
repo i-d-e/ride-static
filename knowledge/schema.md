@@ -1,5 +1,5 @@
 ---
-generated: 2026-06-24
+generated: 2026-12-11
 source: scripts/render_schema.py
 inputs:
   - inventory/odd-summary.json
@@ -18,7 +18,7 @@ inputs:
 - **tei** (full)
 - **core** — only: `abbr`, `add`, `author`, `bibl`, `biblScope`, `cit`, `date`, `del` (and 32 more)
 - **corpus** — only: `particDesc`
-- **figures** — only: `cell`, `figure`, `row`, `table`
+- **figures** — only: `cell`, `figDesc`, `figure`, `row`, `table`
 - **header** — only: `appInfo`, `availability`, `category`, `catDesc`, `catRef`, `change`, `classCode`, `classDecl` (and 22 more)
 - **namesdates** — only: `affiliation`, `forename`, `listPerson`, `person`, `placeName`, `persName`, `orgName`, `roleName` (and 1 more)
 - **tagdocs** — only: `att`, `code`, `eg`, `egXML`, `gi`, `ident`, `tag`, `val`
@@ -27,7 +27,7 @@ inputs:
 
 ## RIDE customisations
 
-56 of 66 elementSpec entries change something (deleted attributes, changed usage, or constrained value lists); only those are listed:
+58 of 68 elementSpec entries change something (deleted attributes, changed usage, or constrained value lists); only those are listed:
 
 #### `<TEI>`
 - Removed attributes: `@n`, `@rend`, `@resp`, `@type`, `@version`, `@xml:base`, `@xml:lang`, `@xml:space`
@@ -68,8 +68,8 @@ inputs:
 #### `<change>`
 - Removed attributes: `@target`, `@who`, `@notBefore`, `@notAfter`, `@type`
 - `@when` — mode `change`, usage `req`
-- `@resp` — mode `change`, usage `req`
-- `@xml:id` — mode `change`, usage `req`
+- `@resp` — mode `change`, usage `opt`
+- `@xml:id` — mode `change`, usage `opt`
 - `@resp` — value list (closed): `author`, `editor`
 
 #### `<change>`
@@ -185,6 +185,9 @@ inputs:
 #### `<p>`
 - Removed attributes: `@xml:base`, `@xml:lang`, `@xml:space`, `@n`, `@rend`, `@cert`, `@resp`
 
+#### `<placeName>`
+- `@ref` — mode `change`, usage `opt`
+
 #### `<ptr>`
 - `@target` — mode `change`, usage `req`
 - `@type` — mode `change`, usage `unspecified`
@@ -209,6 +212,10 @@ inputs:
 - Removed attributes: `@scope`
 - `@scheme` — mode `change`, usage `unspecified`
 - `@scheme` — value list (closed): `css`
+
+#### `<revisionDesc>`
+- `@status` — mode `add`, usage `opt`
+- `@status` — value list (closed): `draft`, `published`
 
 #### `<roleName>`
 - Removed attributes: `@role`, `@type`
@@ -280,7 +287,7 @@ For each closed value list, the two lines show what the schema allows and what t
 
 #### `<list>/@rend` — corpus diverges (see Schema vs. corpus mismatches in `data.md`)
 - ODD allows: `bulleted`, `ordered`, `labeled`
-- Corpus uses: `bulleted`, `ordered`, **`numbered`**, **`unordered`**, `labeled`
+- Corpus uses: `bulleted`, `ordered`, **`numbered`**, `labeled`, **`unordered`**
 
 #### `<listChange>/@type`
 - ODD allows: `post-publication`
@@ -294,12 +301,16 @@ For each closed value list, the two lines show what the schema allows and what t
 - ODD allows: `crossref`
 - Corpus uses: _(attribute not used)_
 
-#### `<ref>/@type` — corpus diverges (see Schema vs. corpus mismatches in `data.md`)
+#### `<ref>/@type`
 - ODD allows: `crossref`, `bibl`
-- Corpus uses: `crossref`, **`crosssref`**
+- Corpus uses: `crossref`
 
 #### `<rendition>/@scheme`
 - ODD allows: `css`
+- Corpus uses: _(attribute not used)_
+
+#### `<revisionDesc>/@status`
+- ODD allows: `draft`, `published`
 - Corpus uses: _(attribute not used)_
 
 #### `<title>/@type`
@@ -320,7 +331,7 @@ For each closed value list, the two lines show what the schema allows and what t
 - `jtei.sch-crossrefType` (report) on `None` — test: `id(substring-after(@target, '#'))/(self::tei:div|self::tei:figure|self::tei:table)` — message: "Please type internal cross-references as 'crossref' ( [@type="crossref"])."
 
 #### `<TEI>`
-- `ride.sch-tei` (assert) on `TEI/@xml:id` — test: `matches(., 'ride.\d{1,2}.\d{1,2}$')` — message: "The xml:id is required and must have the format [ride].[issue-number].[review-number]"
+- `ride.sch-tei` (assert) on `TEI/@xml:id` — test: `if (../tei:teiHeader/tei:revisionDesc/@status = 'draft') then matches(., '^draft\.[a-z0-9]+([.-][a-z0-9]+)*$') else matches(., '^ride\.\d+\.\d+$')` — message: "Draft reviews must use a provisional xml:id beginning with "draft."; publishable reviews must use the format [ride].[issue-number].[review-number]."
 
 #### `<add>`
 - `ride.sch-add-context` (assert) on `add` — test: `ancestor::tei:mod` — message: "may only occur inside modifications."

@@ -4,7 +4,7 @@ project:
   name: ride-static
 status: active
 created: 2026-07-14
-updated: 2026-11-10
+updated: 2026-12-11
 language: en
 related:
   - "[[redirects-feeds]]"
@@ -14,7 +14,7 @@ related:
 
 # OAI-PMH as static files
 
-Concept study, not an implementation, for the open OAI-PMH question in [[workflow#Offene Redaktionsentscheidungen]] and [[redirects-feeds#Open (editorial decisions)]]. Question: can RIDE's OAI-PMH endpoint be answered by files generated in the build and served from GitHub Pages, in a form that BASE, OpenAIRE and comparable harvesters actually harvest. External use of the endpoint is unknown. The evidence limits and institutional questions are recorded in [[redirects-feeds#OAI harvester research (2026-07-10)]] and [issue #6](https://github.com/i-d-e/ride-static/issues/6). The technical analysis below distinguishes static exports from a queryable service.
+Technical analysis and implementation status for RIDE's OAI-PMH endpoint ([[workflow#Offene Redaktionsentscheidungen]], [[redirects-feeds#Open (editorial decisions)]]). The build generates the static OAI-PMH snapshot in all three live formats (`oai_dc`, `oai_marcxml`, `oai_doajxml`), and the repository includes the stateless request router under `docs/oai-router/` (see [[#Implementation of the snapshot and the router (2026-11-10)]]). Whether the endpoint is retired or deployed behind a proxy under `ride.i-d-e.de/apis/oai` remains open in [issue #6](https://github.com/i-d-e/ride-static/issues/6), because external harvester use is unknown ([[redirects-feeds#OAI harvester research (2026-07-10)]]). The sections below record the protocol analysis that distinguishes static exports from a queryable service.
 
 ## The protocol constraint
 

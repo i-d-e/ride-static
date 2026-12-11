@@ -4,7 +4,7 @@ project:
   name: ride-static
 status: active
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-11
 language: en
 related:
   - "[[specification]]"
@@ -56,14 +56,13 @@ Each function falls into one of four classes. The parity report measures the cla
 
 ### Present
 
-Review pages with numbered paragraphs, notes, figures, bibliography, list of figures, citation suggestion, TEI and PDF download and licence; factsheet pages; issue pages and overview; tag pages; data pages including charts, reviewed resources and reviewer list (built from TEI at build time, no eXist host); editorial pages under `/about/` and `/reviewers/`; the three feeds as `.xml` endpoints and as copies at the WordPress feed paths; XML sitemap; the OAI-PMH snapshot in all three live formats and the live identifier form; canonical link and feed autodiscovery in every page head.
+Review pages with numbered paragraphs, notes, figures, bibliography, list of figures, citation suggestion, TEI and PDF download links pointing directly to `i-d-e/ride` raw URLs (matching the live site's external-download architecture) and licence; factsheet pages; issue pages and overview; tag pages; data pages including charts, reviewed resources and reviewer list (built from TEI at build time, no eXist host); editorial pages under `/about/` and `/reviewers/`; the three feeds as `.xml` endpoints and as copies at the WordPress feed paths; XML sitemap; the OAI-PMH snapshot in all three live formats and the live identifier form; canonical link and feed autodiscovery in every page head.
 
 ### Solved differently
 
 - Search runs client-side through Pagefind. The former search address `/?s={term}` lands on the home page, whose search module runs the term. The shortlinks `/?p={id}` resolve in the browser through the map of WordPress post ids recorded from the live pages (`posts` in `config/legacy-urls.json`, embedded in the home page by the build, `static/js/legacy-query.js`). Without JavaScript the home page shows a notice with a link to the review index. An unknown post id shows a notice on the home page. A known id whose page has no static counterpart (the pages outside the menu) leads to the former path, which the static site does not serve.
 - Old addresses resolve through meta-refresh stubs (see [[redirects-feeds]]). Review addresses come from the WordPress sitemap recorded in `config/legacy-urls.json`, from the TEI address of record and from the file stem. Tag archives `/tag/{slug}/` lead to `/tags/{slug}/`, and a WordPress tag that no TEI keyword carries yet leads to the tag overview.
 - The citation suggestion follows [[specification#R2 Rezension zitieren]] (title without "Review of", full editor list), so its wording differs from the live box by decision.
-- Downloads are served from the static site itself instead of GitHub raw URLs.
 - Share buttons are replaced by Open Graph metadata and copy links ([[specification#8 Migrationsvertrag (heute → künftig)]], row Social-Buttons).
 - The static pages add a description, Open Graph tags and JSON-LD (`schema.org/ScholarlyArticle`), and the corpus offers `/api/corpus.json`, `/data/explorer.json` and corpus-wide BibTeX and CSL-JSON.
 
@@ -83,7 +82,7 @@ Review pages with numbered paragraphs, notes, figures, bibliography, list of fig
 ## Data that must be online for a server-free answer
 
 - Every page as pre-rendered HTML, including factsheets, tag pages and aggregations.
-- Per review the TEI file, the PDF and the figures beside the page.
+- Per review the figures beside the page. TEI XML and PDF files are linked directly from `i-d-e/ride` raw URLs rather than bundled in the static output, and `scripts/parity.py` verifies those links.
 - Redirect stubs at every recorded WordPress address, generated from `config/legacy-urls.json`, from the TEI address of record and from tag labels.
 - Feed XML at the `.xml` endpoints and at the legacy feed paths.
 - The OAI snapshot (`/oai/identify.xml`, `list-metadata-formats.xml`, `list-identifiers.xml`, `list-records.xml`, `records/{id}.xml`).
@@ -108,7 +107,7 @@ The fixed sample (`SAMPLE` in the script) holds one review per feature the compa
 
 ### Contributions taken over from i-d-e/ride (2026-11-10)
 
-The corpus was copied in May 2026 from `i-d-e/ride/tei_all/`, which holds the reviews but neither the issue editorials nor the OpenRefine review. The live site publishes all six with DOI and OAI record. Their TEI files were taken over unchanged from the issue folders of `i-d-e/ride` at revision 6e592d0 as `issues/{N}/reviews/editorial-tei.xml` and `issues/19/reviews/openrefine-tei.xml`; their pictures resolve from the sibling checkout like every historical review. One exception: the current revision of the issue 21 editorial is not well-formed XML (a typographic quotation mark closes two `placeName/@ref` attributes, commits of 2026-06-21). The corpus holds the last well-formed revision, 667fdb0, which differs only in the affiliation identifiers of three authors. The upstream file needs the correction.
+In May 2026 the corpus had been copied from `i-d-e/ride/tei_all/`, which held the reviews but neither the five issue editorials nor the OpenRefine review. On 2026-11-10 those six contributions were initially taken over from `i-d-e/ride` (with the issue 21 editorial pinned to revision `667fdb0` because a typographic quotation mark in two `placeName/@ref` attributes broke XML well-formedness upstream). Since 2026-12-11, all published contributions, including the five issue editorials, OpenRefine and Issue 23 (`heldenplatz`), are read directly from `i-d-e/ride` (`issues/issue{NN}/{slug}/`) with no local copies in `ride-static`. On 2026-12-11, four upstream TEI typos in `i-d-e/ride` were fixed (`issue20/schopenhauer`, `issue21/editorial`, `issue21/everynamecounts`, `issue22/gaskell`), so the issue 21 editorial XML is now well-formed upstream and no revision pin is needed.
 
 Editorials are recognised by RIDE's numbering `ride.{N}.0` (`Review.is_editorial`). They render like a review with "By" instead of "Reviewed by", without factsheet, and their authors stay out of the reviewer list. Their WordPress factsheet address redirects to the editorial. Whether editorials should get a page type of their own is an editorial question.
 

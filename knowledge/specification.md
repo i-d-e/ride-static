@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/excellence/blog/Promptotyping
 status: active
 created: 2026-04-28
-updated: 2026-10-17
+updated: 2026-12-11
 version: 0.2
 topics:
   - "[[Requirements Engineering]]"
@@ -45,7 +45,7 @@ Build läuft in einem Linux-Runner mit Python und Node-Toolchain. Externe Biblio
 
 URL-Struktur folgt der Verzeichnisstruktur des Deploy-Branches. Headers, Redirects und 404-Handling sind nur in dem Maß möglich, das GitHub Pages bietet.
 
-Drei übergreifende Architekturgrundsätze gelten in allen Bereichen. Die Pipeline ist read-only gegenüber TEI; sie schreibt niemals zurück. TEI ist die einzige Quelle der Wahrheit für strukturierte Inhalte, auch für die redaktionellen Editorialseiten, die als TEI unter `pages/` gepflegt werden (A3, R10). Der Build rendert `pages/` per Default; `content/*.md` dient nur noch als Fallback (`--no-tei-editorials`). Die Home-Widgets und das Issue-YAML bleiben als Markdown bzw. YAML programmierkenntnisfrei änderbar.
+Drei übergreifende Architekturgrundsätze gelten in allen Bereichen. Die Pipeline ist read-only gegenüber TEI und schreibt niemals zurück. TEI ist die einzige Quelle der Wahrheit für strukturierte Inhalte, auch für die redaktionellen Editorialseiten, die als TEI unter `pages/` gepflegt werden (A3, R10). Der Build rendert `pages/` per Default; unter `content/` bleiben nur generatornahe Datenansichten (`data/charts`, `data/questionnaires`) als Markdown-Fallback sowie Home-Widgets und Factsheet-Hilfetexte. Die Home-Widgets und das Issue-YAML bleiben programmierkenntnisfrei änderbar.
 
 ## 3. Rollen
 
@@ -63,7 +63,7 @@ Inhaltlich und konzeptionell beteiligt am Projekt sind Martina Scholger, Georg V
 
 ## 4. Festgelegte Designentscheidungen
 
-Die folgenden sechs Entscheidungen liegen allen Anforderungen zugrunde und sind in einer dedizierten Architekturklausur fixiert worden. Sie sind hier zusammengefasst, weil viele Akzeptanzkriterien direkt von ihnen abhängen.
+Die folgenden sieben Entscheidungen (`A1`–`A7`) liegen allen Anforderungen zugrunde und sind in einer dedizierten Architekturklausur sowie in der Umsetzung fixiert worden. Sie sind hier zusammengefasst, weil viele Akzeptanzkriterien direkt von ihnen abhängen.
 
 **A1 Rolling Issue.** Jeder Build ist kanonisch zum Zeitpunkt seiner Erzeugung. Das Zitat enthält bei Rolling Issues ein Abrufdatum. Das URL-Schema reserviert ein optionales Versionssegment, sodass eine spätere Snapshot-Strategie ohne URL-Bruch nachgezogen werden kann.
 
@@ -75,7 +75,7 @@ Die folgenden sechs Entscheidungen liegen allen Anforderungen zugrunde und sind 
 
 **A5 Maschinenschnittstellen.** Ein statischer OAI-PMH-Snapshot wird zusammen mit einem moderneren Pfad bereitgestellt — JSON-LD pro Seite, vollständiger Korpus-Dump als JSON, Sitemap mit `schema.org/ScholarlyArticle`-Markup.
 
-**A6 PDF-Pfad.** Phase 8 liefert HTML; das bestehende PDF läuft als Übergangslösung weiter. Phase 14 implementiert PDF aus dem Domänenmodell über WeasyPrint mit eigenem Print-Stylesheet. Das Domänenmodell wird ab Phase 1 mit beiden Renderings im Blick entworfen — siehe [[architecture#Domain model]] und [[pipeline#Phasenplan]].
+**A6 PDF-Pfad.** Veröffentlichte Rezensionen verlinken direkt auf die Master-TEI-XML- und PDF-Dateien in `i-d-e/ride` (`../ride/issues/issue{NN}/{slug}/`). Die frühere WeasyPrint-PDF-Erzeugung ist entfallen. Für den Browserdruck der HTML-Ansicht stellt `static/css/ride.css` ein eigenes `@media print`-Stylesheet bereit ([[interface#12.5 Print-Stylesheet]]).
 
 **A7 Review-Bundle und Draft-Status.** Neue Reviews können als Ordner mit `review.xml` und `pictures/` eingehen. `revisionDesc/@status` führt den Workflowzustand. Drafts dürfen ohne DOI lokal gerendert werden und bleiben aus allen öffentlichen Seiten, Aggregationen und Maschinenschnittstellen ausgeschlossen. Veröffentlichte Reviews benötigen einen registrierten DOI und eine dazu passende `xml:id`. Das Legacy-Layout bleibt lesbar.
 
@@ -90,7 +90,7 @@ Akzeptanzkriterien
 - Fußnoten als Tooltip oder als Sprung mit Rücksprung (Mikrointeraktionen: [[interface#11 Mikrointeraktionen]])
 - Querverweise innerhalb der Rezension funktionieren als In-Page-Links
 - Querverweise mit `K`-Präfix verlinken auf das externe Kriteriendokument an `taxonomy/@xml:base` (siehe [[data#Reference resolution]] für die empirische Grundlage)
-- Mehrsprachige Inhalte tragen das korrekte `lang`-Attribut bis auf Inline-Ebene (siehe [[interface#8 Mehrsprachigkeit]])
+- Mehrsprachige Inhalte erhalten das korrekte `lang`-Attribut bis auf Inline-Ebene (siehe [[interface#8 Mehrsprachigkeit]])
 - Bibliographie wird am Ende der Rezension gerendert, mit stabilen Ankern pro Eintrag (paralleles Apparate-Layout: [[interface#6 Apparate als parallele Blöcke]])
 - Factsheet wird angezeigt und erklärt die Bewertung knapp
 - Tags der Rezension werden angezeigt und verlinken auf die Tag-Übersicht
@@ -108,10 +108,9 @@ Akzeptanzkriterien
 **R3 Rezension herunterladen.** Als Leserin mit Datenpräferenz will ich pro Rezension TEI-XML und PDF herunterladen.
 
 Akzeptanzkriterien
-- TEI-XML-Datei ist die unveränderte Quelle, mit korrektem Content-Type-Header
-- PDF trägt DOI sichtbar auf der ersten Seite
-- Das PDF wird aus dem Domänenmodell über WeasyPrint erzeugt (`--pdf`), gemäß A6
-- Beide Downloads sind über sichtbare Aktion in der Rezensionsansicht erreichbar
+- TEI-XML-Download verlinkt direkt auf die unveränderte Master-Datei in `i-d-e/ride`
+- PDF-Download verlinkt direkt auf die in `i-d-e/ride` abgelegte Master-PDF-Datei, gemäß A6
+- Beide Downloads sind über die Artefaktnavigation in der Rezensions- und Factsheet-Ansicht erreichbar
 
 **R4 Issue-Ansicht.** Als Leserin will ich pro Issue eine Übersichtsseite mit Issue-Metadaten und Beitragsliste.
 
@@ -134,15 +133,15 @@ Akzeptanzkriterien
 - Footer wie auf allen Seiten (Lizenz, Marke, ISSN, Build-Datum)
 - Die Seite ist render-identisch zur Produktion (gleicher Parser, gleiche Templates) und wird ohne Laufzeit-Backend gebaut
 
-Datenmodell (umgesetzt): `Questionnaire` trägt neben den Antworten die Frage-Ebene als `QuestionnaireQuestion` (Kurz-Label, Frage-Volltext, K-Ref-Target, gewählte Antwort, Sektionszuordnung); die TEI-Taxonomie liefert sie pro Frage-Kategorie über zwei `<catDesc>` plus die Antwort-Leafs „Yes"/„No"/„Not applicable" mit `<num>`. `RelatedItem` trägt `personnel` als rollengruppierte `(resp, persName)`-Liste aus `bibl/respStmt`. Reviewer-Details, Titel, Erscheinungsdatum, DOI, Lizenz, Issue-Editoren, Reviewed-Resource-Felder und Keywords lagen bereits im Modell vor — die Seite rendert vollständig aus dem Domänenmodell.
+Datenmodell (umgesetzt): `Questionnaire` enthält neben den Antworten die Frage-Ebene als `QuestionnaireQuestion` (Kurz-Label, Frage-Volltext, K-Ref-Target, gewählte Antwort, Sektionszuordnung); die TEI-Taxonomie liefert sie pro Frage-Kategorie über zwei `<catDesc>` plus die Antwort-Leafs „Yes"/„No"/„Not applicable" mit `<num>`. `RelatedItem` führt `personnel` als rollengruppierte `(resp, persName)`-Liste aus `bibl/respStmt`. Reviewer-Details, Titel, Erscheinungsdatum, DOI, Lizenz, Issue-Editoren, Reviewed-Resource-Felder und Keywords lagen bereits im Modell vor, sodass die Seite vollständig aus dem Domänenmodell gerendert wird.
 
 Nicht im TEI vorhanden, daher nicht Teil der Seite: „Last updated" (kein `<revisionDesc>` im Korpus; offene Frage in §8, Zeile „Beitrag"). ISSN ist Footer-Konstante (R10), kein Rezensionsfeld.
 
-**R19 Legacy-Parität der Leseansichten.** Als Leserin will ich, dass die statischen Ansichten Artikel, Factsheet und PDF jede leserseitig sichtbare Funktion der abgelösten WordPress-Transformationen tragen, sodass die Umstellung keine gewohnte Funktion verliert.
+**R19 Legacy-Parität der Leseansichten.** Als Leserin will ich, dass die statischen Ansichten für Artikel und Factsheet alle leserseitig sichtbaren Funktionen der abgelösten WordPress-Transformationen abdecken, sodass die Umstellung keine gewohnte Funktion verliert. Die PDF-Fassung bleibt unverändert als direkter Link auf das Master-PDF in `i-d-e/ride` (A6).
 
 Akzeptanzkriterien
-- Jede in den abgelösten WordPress-Transformationen leserseitig sichtbare Funktion der Artikel-, Factsheet- und PDF-Ansicht ist in der statischen Fassung abgedeckt; die Bestandsaufnahme und die verbliebenen Paritätslücken führt [[workflow]]
-- Eine Funktion ohne Entsprechung wird in [[workflow]] als bewusste Auslassung mit Begründung geführt. Stillschweigendes Fallenlassen ist ausgeschlossen
+- Jede in den abgelösten WordPress-Transformationen leserseitig sichtbare Funktion der Artikel- und Factsheet-Ansicht ist in der statischen Fassung abgedeckt, Bestandsaufnahme und geschlossene Paritätslücken führt [[workflow]]
+- Eine Funktion ohne Entsprechung wird in [[workflow]] als bewusste Auslassung mit Begründung geführt, stillschweigendes Fallenlassen ist ausgeschlossen
 
 ### 5.2 Aggregationsbereich
 
@@ -153,11 +152,11 @@ Akzeptanzkriterien
 - Verweis auf jeweilige Issue-Ansicht
 - Rolling Issues sind als solche markiert
 
-**R6 Tag-Aggregation.** Als Leserin will ich pro Tag eine Übersicht aller Rezensionen, die diesen Tag tragen.
+**R6 Tag-Aggregation.** Als Leserin will ich pro Tag eine Übersicht aller Rezensionen mit diesem Tag.
 
 Akzeptanzkriterien
 - Globale Tag-Übersicht aus der Navigation erreichbar
-- Pro Tag eine Detailseite mit allen Rezensionen, die ihn tragen
+- Pro Tag eine Detailseite mit allen zugehörigen Rezensionen
 - Tags entstammen vollständig den TEI-Quellen, gemäß A2
 
 **R7 Reviewed Resources.** Als Leserin will ich eine vollständige Liste der besprochenen Editionen mit Verweis auf die Rezension.
@@ -190,11 +189,11 @@ Akzeptanzkriterien
 - Bearbeitung über die GitHub-Web-UI ist möglich
 - Push auf `main` triggert automatisch einen neuen Build und ein Deployment
 - Die folgenden editorialen Seiten existieren als jeweils eigene TEI-Datei unter `pages/`:
-  - **About-Untermenü:** Editorial · Publishing Policy · Ethical Code · Team · Peer Reviewers · Contact
-  - **Reviewers-Untermenü:** Call for Reviews · Submitting a Review · Projects for Review · RIDE Award 2017–2020
-  - **Footer-/Standalone:** Imprint · Reviewing Criteria
+  - **About-Untermenü:** Editorial, Publishing Policy, Ethical Code, Team, Peer Reviewers, Contact
+  - **Reviewers-Untermenü:** Call for Reviews, Submitting a Review, Projects for Review, RIDE Award 2017–2020
+  - **Footer-/Standalone:** Imprint, Reviewing Criteria
   - „List of Reviewers" wird **nicht** als Editorialseite geführt, sondern aus der TEI-Aggregation auf `/reviewers/` erzeugt (R8)
-- Die Editorialseiten sind von der Live-RIDE-WordPress-Site wortgetreu nach TEI konvertiert und gegen `schema/ride-pages.rng` validiert. Die Profilentscheidung ist getroffen: das Seitenprofil trägt zusätzlich verbatim Code (Block `<eg>`, inline `<code>`, erzwungen durch writing-guidelines), Bilder werden nicht modelliert, weil kein Seitenbestand ein Inhaltsbild führt (das dekorative Seal auf criteria entfällt als Chrome). Der Build rendert `pages/` per Default; `content/*.md` bleibt Fallback für Slugs ohne TEI-Seite (`--no-tei-editorials`)
+- Die Editorialseiten sind von der Live-RIDE-WordPress-Site wortgetreu nach TEI konvertiert und gegen `schema/ride-pages.rng` validiert. Das Seitenprofil umfasst zusätzlich verbatim Code (Block `<eg>`, inline `<code>`, erzwungen durch writing-guidelines); Bilder werden nicht modelliert, weil kein Seitenbestand ein Inhaltsbild führt (das dekorative Seal auf criteria entfällt als Chrome). Der Build rendert `pages/` per Default, während unter `content/` nur noch generatornahe Datenansichten (`data/charts`, `data/questionnaires`) als Markdown-Fallback verbleiben
 - Im Footer jeder Seite stehen sichtbar: Lizenz-Kürzel, Markenname mit aktuellem Jahr, ISSN (`2363-4952`), Link auf Imprint and Privacy
 - Im globalen Header steht die Site-Tagline „A Review Journal for Scholarly Digital Editions and Resources" als Untertitel zur Marke RIDE
 
@@ -265,7 +264,7 @@ Akzeptanzkriterien
 
 **N1 Read-only-Pipeline.** Die Pipeline schreibt niemals in TEI-Dateien zurück. Erweiterungen am TEI sind ausschließlich redaktionell, die Pipeline reagiert lesend und mit dokumentierten Erweiterungspunkten.
 
-**N2 Erweiterbarkeit auf vier Ebenen.** Neue TEI-Elemente, neue Attributwerte, geänderte Textknoten-Behandlung und nachgelagerte Build-Auswirkungen sind in `docs/extending.md` pro Pipeline-Phase dokumentiert. Das Element-zu-Template-Mapping wird deklarativ als `config/element-mapping.yaml` geführt — Spezifikation in [[architecture#Element-Mapping (declarative)]]. Presentation changes edit the dispatcher template and CSS together with the mapping reference. The build does not load the mapping. Structurally new semantics also require model and parser changes.
+**N2 Erweiterbarkeit.** Neue TEI-Elemente, neue Attributwerte, geänderte Textknoten-Behandlung und nachgelagerte Build-Auswirkungen sind in `docs/extending.md` dokumentiert. Präsentationsänderungen erfolgen direkt in `templates/html/partials/render.html` und `static/css/ride.css`; strukturell neue Semantik erfordert zusätzlich Änderungen an Datenmodell und Parser.
 
 **N3 Validierung als eigene Schicht.** Eine Pre-Build-Validierung gegen RelaxNG und Schematron erzeugt einen menschenlesbaren Bericht pro Datei. Sie ist unabhängig vom Build aufrufbar.
 
@@ -281,7 +280,7 @@ Akzeptanzkriterien
 
 **N9 Performance.** Build des vollen Korpus innerhalb von zwei Minuten auf einem aktuellen Notebook. Inkrementelles Build ist konzeptionell vorgesehen, aber nicht zwingend implementiert.
 
-**N10 Single-Workflow-Build.** Der gesamte Build läuft in einer einzigen Workflow-Datei `.github/workflows/build.yml`. Trigger sind Pushes auf `main`, die TEI-Quellen, Markdown-Texte oder Pipeline-Code betreffen.
+**N10 Single-Workflow-Build.** Der gesamte Build läuft in einer einzigen Workflow-Datei `.github/workflows/build.yml`. Trigger sind Pushes auf `main`, die TEI-Quellen, redaktionelle Dateien oder Pipeline-Code betreffen.
 
 ## 7. Out of Scope und zurückgestellt
 
@@ -299,38 +298,36 @@ Inkrementelles Build mit Caching ist konzeptionell vorgesehen, wird aber erst im
 
 ## 8. Migrationsvertrag (heute → künftig)
 
-Die folgende Tabelle bildet jede heutige Komponente der RIDE-Site auf den geplanten Bauabschnitt der neuen Architektur ab. Wo Stakeholder-Notizen offene Fragen aufwerfen, sind sie als solche in der Spalte „Offene Fragen" formuliert.
+Die folgende Tabelle bildet jede heutige Komponente der RIDE-Site auf den Zielzustand ab. Offene redaktionelle und betriebliche Entscheidungen sind kanonisch in [[workflow#Offene Redaktionsentscheidungen]] gebündelt.
 
-| Komponente | Heute | Künftig | Phase | Offene Fragen |
-|---|---|---|---|---|
-| Startseite | Statische Texte plus Slider | Drei Inhaltsblöcke ohne Slider gemäß [[interface]] | 8, 10 | Sind „ausgewählte Rezensionen" händisch in der Issue-Konfiguration kuratiert oder algorithmisch ausgewählt? |
-| About | Statische Texte | Markdown mit Frontmatter unter `content/about.md`, Pflege über GitHub-Web-UI | 9 | — |
-| Issues | Issue-Titel, Hrsg., Beiträge mit Autor, DOI | Issue-YAML als alleinige Quelle, Konsistenzcheck gegen TEI-Header bricht den Build | 9 | Welche Issues erscheinen in der Hauptnavigation, alle, kuratiert oder die letzten N? |
-| Rolling Issue | implizit | Statusmarker in Issue-YAML, Zitiervorschlag mit Abrufdatum, optionales Versionssegment in URL reserviert | 8, 9 | Wann gilt ein Rolling Issue als fertig, welcher Statuswechsel im YAML markiert das? Welche zusätzlichen Felder gegenüber regulären Issues? |
-| Navigation | Manuell gepflegt | `config/navigation.yaml` als Single Source of Truth: fünf Top-Level-Dropdowns (About / Issues / Data / Reviewers / Reviewing Criteria) mit Untermenüs auf editorial Markdowns oder Aggregations-URLs; Issues-Dropdown listet die letzten N Issues plus „All Issues" | 9, 10 | — |
-| Beitrag (Rezensionsansicht) | Bestehendes Layout | Jinja-HTML aus dem Domänenmodell, Apparate parallel, reduzierte Sidebar (TOC, Meta, Cite) | 8 | Soll „first / last updated"-Information neben dem reinen Build-Datum sichtbar werden? |
-| Tags | TEI plus WordPress, teils divergent | Aus TEI generiert; einmalige Konsolidierung der WordPress-Tags vor erstem Produktiv-Build, danach WordPress als Tag-Quelle abgeschaltet (A2) | Vor 6 (redaktionell), 10 | — |
-| Factsheet | Bestehende Anordnung | Aus Questionnaire-Datenmodell gerendert, separate Meta-Box entfällt | 8 | — |
-| Data | Intro plus iframe-Charts aus eXist via XQuery, Erfassung über LimeSurvey → HTML → TEI | Charts zur Build-Zeit aus Questionnaire-Daten, ohne Laufzeit-Backend; Anomaliewert `value=3` als nicht-bewertet ausgewiesen | 10 | — |
-| Reviewed Resources | Aus eXist generiert | Aus TEI generiert, ohne manuelle Pflege | 10 | — |
-| Reviewers | Statisch plus „project under review" | Liste alphabetisch aus TEI; optionale Markdown-Profildatei wird der Beitragsliste vorangestellt | 9, 10 | Wo wird „project under / for review" geführt, eigene Editorialseite oder Reviewer-Detailseite? |
-| Review Criteria | Statisch | Markdown unter `content/criteria.md`; `#K`-Refs aus Rezensionen werden gegen externe Kriteriendokument-URL aufgelöst | 7, 9 | — |
-| Kontaktformular | Mailto plus Formular | Sichtbare obfuskierte Mail-Adresse; kein Formular | 9 | — |
-| Volltextsuche | Eigene Implementierung | Pagefind, Index zur Build-Zeit, Suche client-seitig mit Kontextausschnitt | 11 | — |
-| Impressum | Statisch | Markdown mit Hinweis auf cookieloses Tracking | 9 | — |
-| Tracking | Matomo mit Cookie-Snippets | Matomo cookielos, ohne Consent-Banner | 15 | — |
-| Social-Buttons | Vorhanden | Entfallen zugunsten von Open-Graph-Metadaten und Copy-Link | 8 | Eigene Iteration zu einer Social-Media-Strategie? |
-| OAI-PMH | Dynamisch | Statischer Snapshot mit Query-String-Routing, Dublin-Core-Mindestmetadaten | 12 | — |
-| Statische Texte (WordPress) | In WordPress gepflegt | Nach TEI unter `pages/` als alleiniger Quelle überführt, validiert gegen `schema/ride-pages.rng`; löst die Markdown-Pflege ab (A3, R10). Alle 16 Seiten konvertiert, Profil um verbatim Code (`<eg>`/`<code>`) erweitert, keine Bilder modelliert; Build rendert `pages/` per Default, Markdown als Fallback | Vor 9 (redaktionell) | Entschieden zugunsten TEI als alleiniger Quelle |
+| Komponente | Heute | Künftig | Phase |
+|---|---|---|---|
+| Startseite | Statische Texte plus Slider | Drei Inhaltsblöcke ohne Slider gemäß [[interface]] | 8, 10 |
+| About | Statische Texte | TEI unter `pages/` (About-Untermenü), validiert gegen `schema/ride-pages.rng`, Pflege über GitHub-Web-UI | 9 |
+| Issues | Issue-Titel, Hrsg., Beiträge mit Autor, DOI | Issue-YAML als alleinige Quelle, Konsistenzcheck gegen TEI-Header bricht den Build | 9 |
+| Rolling Issue | implizit | Statusmarker in Issue-YAML, Zitiervorschlag mit Abrufdatum, optionales Versionssegment in URL reserviert | 8, 9 |
+| Navigation | Manuell gepflegt | `config/navigation.yaml` als Single Source of Truth: fünf Top-Level-Dropdowns (About / Issues / Data / Reviewers / Reviewing Criteria) mit Untermenüs auf Editorial-TEI-Seiten unter `pages/` oder Aggregations-URLs; Issues-Dropdown listet die letzten N Issues plus „All Issues" | 9, 10 |
+| Beitrag (Rezensionsansicht) | Bestehendes Layout | Jinja-HTML aus dem Domänenmodell, Apparate parallel, reduzierte Sidebar (TOC, Meta, Cite); TEI- und PDF-Links direkt auf `i-d-e/ride` (A6) | 8 |
+| Tags | TEI plus WordPress, teils divergent | Aus TEI generiert; einmalige Konsolidierung der WordPress-Tags vor erstem Produktiv-Build, danach WordPress als Tag-Quelle abgeschaltet (A2) | Vor 6 (redaktionell), 10 |
+| Factsheet | Bestehende Anordnung | Aus Questionnaire-Datenmodell gerendert, separate Meta-Box entfällt | 8 |
+| Data | Intro plus iframe-Charts aus eXist via XQuery, Erfassung über LimeSurvey → HTML → TEI | Charts zur Build-Zeit aus Questionnaire-Daten ohne Laufzeit-Backend, `data/charts` und `data/questionnaires` mit Markdown-Fallback unter `content/`; Anomaliewert `value=3` als nicht-bewertet ausgewiesen | 10 |
+| Reviewed Resources | Aus eXist generiert | Aus TEI generiert, ohne manuelle Pflege | 10 |
+| Reviewers | Statisch plus „project under review" | Liste alphabetisch aus TEI; optionale Profilseite wird der Beitragsliste vorangestellt | 9, 10 |
+| Review Criteria | Statisch | TEI unter `pages/criteria.xml`; `#K`-Refs aus Rezensionen werden gegen externe Kriteriendokument-URL aufgelöst | 7, 9 |
+| Kontaktformular | Mailto plus Formular | Sichtbare obfuskierte Mail-Adresse, kein Formular | 9 |
+| Volltextsuche | Eigene Implementierung | Pagefind, Index zur Build-Zeit, Suche client-seitig mit Kontextausschnitt | 11 |
+| Impressum | Statisch | TEI unter `pages/imprint.xml` mit Hinweis auf cookieloses Tracking | 9 |
+| Tracking | Matomo mit Cookie-Snippets | Matomo cookielos, ohne Consent-Banner | 15 |
+| Social-Buttons | Vorhanden | Entfallen zugunsten von Open-Graph-Metadaten und Copy-Link | 8 |
+| OAI-PMH | Dynamisch | Statischer Snapshot mit Query-String-Routing, Dublin-Core-Mindestmetadaten | 12 |
+| Statische Texte (WordPress) | In WordPress gepflegt | Als TEI unter `pages/` überführt, validiert gegen `schema/ride-pages.rng` (A3, R10); unter `content/` bleiben nur generatornahe Datenansichten (`data/charts`, `data/questionnaires`) als Markdown-Fallback | Vor 9 (redaktionell) |
 
 ## 9. Offene Fragen
 
-Drei Bereiche sind im Lauf der Implementierung zu klären.
+Die laufenden redaktionellen und betrieblichen Entscheidungen (Staging, DOI- und DOAJ-Übergabe, OAI-Betrieb, Freischaltungsmechanik, Ablagepfad von Wordclouds und `metadata.yaml` in `i-d-e/ride`, WordPress-Tag-Konsolidierung nach A2, Seiten außerhalb des Menüs, Fragebogen-Labels, Editorials und Transformationspipeline) liegen kanonisch in [[workflow#Offene Redaktionsentscheidungen]]. Die Optionen für die geschützte Begutachtungsumgebung stehen in [[pipeline#Staging — Begutachtungsumgebung (Entscheidung offen)]].
 
-**Erstens, redaktionelle Schnittstelle.** Wie sieht der heutige Weg eines Beitrags vom Autor bis ins TEI aus, also welche Tools für TEI-Authoring (oXygen, anderer Editor, Vorlagen), entstehen TEI-Dateien per Hand aus einem Template oder gibt es Vorprozessierungs-Skripte, an welcher Stelle laufen heute Validierungen (vor dem Commit, nach dem Push)? Welche Felder sind beim Anlegen eines neuen Issue zu pflegen, die nicht ohnehin im TEI-Header eines Beitrags stehen, und wie wird die Beitragsreihenfolge festgelegt? Welche Felder werden heute redundant in WordPress und TEI gepflegt und sollen in der neuen Architektur in YAML oder TEI konsolidiert werden? Was ist beim Anlegen eines Rolling Issue zusätzlich zu erfassen? In welchem Format kommen Beiträge typischerweise an (Word, LibreOffice, Markdown, bereits TEI), und wäre eine automatisierte Konversion (Pandoc plus Post-Processing oder ein Stylesheet-Weg) als optionale spätere Erweiterung sinnvoll?
+Darüber hinaus bleiben drei produktbezogene Detailfragen offen:
 
-**Zweitens, Komponenten-Detailfragen aus den Stakeholder-Notizen.** Diese sind in der Migrationstabelle (§8) pro Komponente verortet und brauchen redaktionelle Antworten. Sie betreffen vor allem die Auswahllogik der Startseiten-Beiträge, die Befüllung der Hauptnavigation, die Sichtbarkeit von „first / last updated", den Statuswechsel bei Rolling Issues und die Reichweite der Konsolidierung statischer Textfragmente.
-
-**Drittens, Infrastruktur und Reichweite.** Domain und Hosting-Pfad — eigene Domain versus `username.github.io/repo` — prägen das URL-Schema und damit die Stabilitätszusage in N3 und R17. Auslieferung großer Artefakte (OAI-PMH-Dump, ältere PDF-Versionen) über GitHub Pages oder GitHub Releases ist offen; Letzteres entlastet das Pages-Repository bei wachsendem Korpus. Reichweite der Konsolidierung in A2 — ob neben den Tags auch andere heute in WordPress liegende redaktionelle Fragmente in TEI oder Markdown überführt werden — ist redaktionell zu entscheiden. Die vom redaktionellen Zielworkflow geforderte passwortgeschützte Begutachtungsumgebung vor der Freischaltung ist mit Problemstellung und Lösungsoptionen in [[pipeline#Staging — Begutachtungsumgebung (Entscheidung offen)]] festgehalten; die Entscheidung ist offen.
-
-Die Antworten der ersten beiden Bereiche prägen direkt den Validierungsschritt aus Phase 13, der entweder vor oder nach dem Push platziert werden kann, sowie eine mögliche Konversionsschicht vor der Korpusanalyse, die heute nicht im Phasenplan steht, aber als optionale Vorstufe nachträglich ergänzbar wäre. Die Antworten des dritten Bereichs prägen Phase 15.
+- **Rolling Issues und Startseite.** Welcher Statuswechsel im Issue-YAML schließt ein Rolling Issue ab, ob „first / last updated" neben dem Build-Datum sichtbar wird und ob ausgewählte Startseiten-Rezensionen manuell oder regelbasiert bestimmt werden.
+- **Redaktionelle Vorstufe.** Ob künftig eine automatisierte Konversion eingehender Manuskriptformate nach TEI als optionale Vorstufe ergänzt wird.
+- **Domain und Hosting-Pfad.** Die endgültige Festlegung zwischen eigener Domain (`ride.i-d-e.de`) und Projektpfad (`i-d-e.github.io/ride-static`) bindet das URL-Schema (R17) und die Auslieferung größerer statischer Artefakte.

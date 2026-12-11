@@ -1,5 +1,5 @@
 ---
-generated: 2026-06-12
+generated: 2026-12-11
 source: scripts/render_data.py
 inputs:
   - inventory/elements.json
@@ -23,8 +23,8 @@ Rules that hold for every RIDE TEI document, derived from the inventory:
 
 - Document root is `<TEI>` with children `[teiHeader, text]` (always).
 - `<text>` children appear in two shapes: `[front, body, back]`, `[front, body]`. The shorter shape is reviews without back-matter. Code must accept both.
-- 7 reviews omit `<back>` entirely (no bibliography, no appendix): `berliner-intellektuelle-tei.xml`, `busoni-nachlass-tei.xml`, `tustep-tei.xml`, `twain-tei.xml`, `victorians-tei.xml`, `wba_upgrade-tei.xml`, `wega-tei.xml`.
-- `<fileDesc>` children are `[titleStmt, publicationStmt, seriesStmt, notesStmt, sourceDesc]` in fixed order. Anomaly: one review duplicates `<sourceDesc>`.
+- 8 reviews omit `<back>` entirely (no bibliography, no appendix): `berliner-intellektuelle-tei.xml`, `busoni-nachlass-tei.xml`, `editorial-tei.xml`, `tustep-tei.xml`, `twain-tei.xml`, `victorians-tei.xml`, `wba_upgrade-tei.xml`, `wega-tei.xml`.
+- `<fileDesc>` children are `[titleStmt, publicationStmt, seriesStmt, notesStmt, sourceDesc]` in fixed order.
 - `<publicationStmt>` children are `[publisher, date, idno, idno, idno, availability]` in every review.
 - `<num>` carries the RIDE questionnaire payload (the dominant element by occurrence). It always sits inside `<catDesc>` and always has `@type` ∈ {`boolean`} with `@value` ∈ {`0`, `1`, `3`}. `@value` outside `0` / `1` should be treated as a data anomaly.
 - `<row>` and `<cell>` always carry `@rows="1"` and `@cols="1"`. No merged cells exist in this corpus; the attributes are redundant noise.
@@ -44,22 +44,18 @@ Rules that hold for every RIDE TEI document, derived from the inventory:
 - **External URLs.** `http://` or `https://`. Pass through. Most external targets archive reviewed resources at `web.archive.org`, `doi.org`, `www.i-d-e.de`.
 - **Other.** A small number of `mailto:`, relative paths, and typos (e.g. `#http…`). Render as plain text and warn at build time.
 
-Beyond `K`, dangling-prefix families to expect are: `#abb…`, `#appendix…`, `#bbaw…`, `#bollmanndipper…`, `#giacomelli_settesoldi…`, `#haines…`. Most are individual edge cases; review case-by-case.
+Beyond `K`, dangling-prefix families to expect are: `#abb…`, `#appendix…`, `#bbaw…`, `#bollmanndipper…`, `#daengelistuber…`, `#http…`. Most are individual edge cases; review case-by-case.
 
 ## Questionnaire criteria sets
 
 RIDE reviews fill a structured questionnaire driven by a shared `<taxonomy>` embedded in `<encodingDesc>/<classDecl>`. Each taxonomy is identified by its `@xml:base` (the canonical criteria URL on i-d-e.de). The corpus uses the following criteria sets:
 
 - `http://www.i-d-e.de/criteria-text-collections-version-1-0` — 282 categories, depth 5, used by 10 taxonomy embedding(s).
-- `http://www.i-d-e.de/publikationen/weitereschriften/criteria-version-1-1` — 224 categories, depth 3, used by 77 taxonomy embedding(s).
+- `http://www.i-d-e.de/publikationen/weitereschriften/criteria-version-1-1` — 224 categories, depth 3, used by 79 taxonomy embedding(s).
 - `https://www.i-d-e.de/publikationen/weitereschriften/criteria-text-collections…` — 282 categories, depth 5, used by 10 taxonomy embedding(s).
-- `https://www.i-d-e.de/publikationen/weitereschriften/criteria-tools-version-1/` — 245 categories, depth 3, used by 17 taxonomy embedding(s).
+- `https://www.i-d-e.de/publikationen/weitereschriften/criteria-tools-version-1/` — 245 categories, depth 3, used by 18 taxonomy embedding(s).
 
-Inside each `<category>`, a `<num type="boolean" value="0"|"1">` marks **which leaf option the reviewer selected**, not whether the answer was yes. A binary question carries two option leaves, a Yes leaf and a No leaf; the selected one carries `value="1"` and the other `value="0"`, so a selected *No* also carries `value="1"`. Categorical questions (Subject, Document era) carry several option leaves and every selected one carries `value="1"`. A `value="3"` occurs once in the corpus and is an anomaly.
-
-Counting `value="1"` flat therefore overstates the yes-rate. Two rendering sites did exactly that and are still uncorrected (M4, operator-gated): `aggregate_questionnaires` in `src/render/charts.py` (feeds the R9 charts page) and `templates/html/partials/factsheet.html` (feeds the R1 sidebar summary). The per-question view on the R18 factsheet page is correct, because it resolves option labels through `Questionnaire.questions` and counts only a selected Yes leaf. Any new aggregate must go through `Questionnaire.questions`/`selected` and must treat categorical questions separately; the green criterion is a test asserting that a categorical selection is not counted as a yes.
-
-Some reviews embed multiple `<taxonomy>` blocks. The full structure plus per-review answers is in `inventory/taxonomy.json` — Stage 2.C will hydrate a `Questionnaire` model directly from there.
+Inside each `<category>`, a `<num type="boolean" value="0"|"1">` records the review's yes/no answer. Some reviews embed multiple `<taxonomy>` blocks. The full structure plus per-review answers is in `inventory/taxonomy.json` — Stage 2.C will hydrate a `Questionnaire` model directly from there.
 
 ## ID format conformance
 
@@ -76,9 +72,9 @@ Within-file uniqueness of `xml:id` is enforced by libxml2 at parse time (duplica
 
 Cases where the empirical corpus does not match `ride.odd`. Each item is either a stale schema rule or a real data anomaly:
 
+- `<affiliation>/@red` is not documented in TEI P5 — likely a custom or stale attribute. Code should not rely on it.
 - `<taxonomy>/@m` is not documented in TEI P5 — likely a custom or stale attribute. Code should not rely on it.
 - `<num>/@type`: corpus uses `boolean` which are not in the `ride.odd` closed list [`cardinal`, `ordinal`, `fraction`, `percentage`]. Either the schema is stale or the data has typos.
-- `<ref>/@type`: corpus uses `crosssref` which are not in the `ride.odd` closed list [`crossref`, `bibl`]. Either the schema is stale or the data has typos.
 - `<list>/@rend`: corpus uses `numbered`, `unordered` which are not in the `ride.odd` closed list [`bulleted`, `ordered`, `labeled`]. Either the schema is stale or the data has typos.
 
 ## Functional element reference
@@ -93,7 +89,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 
 #### `<teiHeader>`
 - Appears under `TEI`.
-- Children: `[fileDesc, encodingDesc, profileDesc]` (always).
+- Children: typically `[fileDesc, encodingDesc, profileDesc]`; sometimes `[fileDesc, profileDesc]`.
 
 #### `<text>`
 - Appears under `TEI`.
@@ -104,7 +100,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 
 #### `<fileDesc>`
 - Appears under `TEI/teiHeader`.
-- Children: `[titleStmt, publicationStmt, seriesStmt, notesStmt, sourceDesc]` (always).
+- Children: typically `[titleStmt, publicationStmt, seriesStmt, notesStmt, sourceDesc]`; sometimes `[titleStmt, publicationStmt, seriesStmt, sourceDesc]`.
 
 #### `<titleStmt>`
 - Appears under `TEI/teiHeader/fileDesc`.
@@ -243,7 +239,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 
 #### `<head>`
 - Appears under `TEI/text/body/div`, `TEI/text/body/div/p/figure`, `TEI/text/body/div/div`.
-- Common children: `emph`, `ref`, `note`, `code`, `affiliation`, `hi`.
+- Common children: `emph`, `ref`, `note`, `code`, `mod`, `affiliation`.
 - Attributes:
   - `@type` — often; always `legend`
 
@@ -262,7 +258,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 - Appears under `TEI/text/body/div/p`, `TEI/text/body/div/div/p`, `TEI/text/body/div/div/div/p`.
 - Common children: `item`, `figure`.
 - Attributes:
-  - `@rend` — always; values: `bulleted`, `ordered`, `numbered`, `unordered`, `labeled`
+  - `@rend` — always; values: `bulleted`, `ordered`, `numbered`, `labeled`, `unordered`
 
 #### `<item>`
 - Appears under `TEI/text/body/div/p/list`, `TEI/text/body/div/div/p/list`, `TEI/text/body/div/div/p/table/row/cell/list`.
@@ -271,26 +267,28 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
   - `@n` — rare; values seen: `1` | `2` | `3` | `4`
 
 #### `<table>`
-- Appears under `TEI/text/body/div/div/div`, `TEI/text/body/div/div/p`, `TEI/text/body/div/p`.
+- Appears under `TEI/text/body/div/div/p`, `TEI/text/body/div/div/div`, `TEI/text/body/div/p`.
 - Common children: `row`, `head`.
 - Attributes:
+  - `@rend` — occasionally; always `rules`
   - `@xml:id` — occasionally; always `table1`
 
 #### `<row>`
-- Appears under `TEI/text/body/div/p/table`, `TEI/text/body/div/div/p/table`, `TEI/text/body/div/div/div/table`.
+- Appears under `TEI/text/body/div/div/p/table`, `TEI/text/body/div/p/table`, `TEI/text/body/div/div/div/table`.
 - Common children: `cell`.
 - Attributes:
-  - `@role` — usually; values seen: `data` | `label`
+  - `@role` — often; values seen: `data` | `label`
   - `@cols` — often; always `1`
   - `@rows` — often; always `1`
 
 #### `<cell>`
-- Appears under `TEI/text/body/div/p/table/row`, `TEI/text/body/div/div/div/table/row`, `TEI/text/body/div/div/p/table/row`.
-- Common children: `ref`, `figure`, `hi`, `note`, `emph`, `lb`.
+- Appears under `TEI/text/body/div/p/table/row`, `TEI/text/body/div/div/p/table/row`, `TEI/text/body/div/div/div/table/row`.
+- Common children: `ref`, `figure`, `hi`, `note`, `emph`, `list`.
 - Attributes:
   - `@role` — often; always `data`
   - `@cols` — often; always `1`
   - `@rows` — often; always `1`
+  - `@style` — occasionally; always `text-align: left;`
 
 #### `<figure>`
 - Appears under `TEI/text/body/div/p`, `TEI/text/body/div/div/p`, `TEI/text/body/div/div/div/p`.
@@ -345,7 +343,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 - Common children: `emph`.
 - Attributes:
   - `@target` — always; open (free identifier or URL)
-  - `@type` — occasionally; values seen: `crossref` | `crosssref`
+  - `@type` — occasionally; always `crossref`
 
 #### `<hi>`
 - Appears under `TEI/text/body/div/p`, `TEI/text/body/div/div/p`, `TEI/text/body/div/div/div/table/row/cell`.
@@ -379,7 +377,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
   - `@xml:id` — often; open (free identifier or URL)
 
 #### `<title>`
-- Appears under `TEI/teiHeader/fileDesc/notesStmt/relatedItem/bibl`, `TEI/teiHeader/fileDesc/titleStmt`, `TEI/teiHeader/fileDesc/seriesStmt`.
+- Appears under `TEI/teiHeader/fileDesc/titleStmt`, `TEI/teiHeader/fileDesc/seriesStmt`, `TEI/teiHeader/fileDesc/notesStmt/relatedItem/bibl`.
 - Common children: `emph`.
 - Attributes:
   - `@level` — often; always `j`
@@ -388,7 +386,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 - Appears under `TEI/teiHeader/fileDesc/seriesStmt`.
 - Leaf — text content only.
 - Attributes:
-  - `@n` — always; values seen: `6` | `15` | `1` | `10` | `11` | `12` | `13` | `14` | `16` | `17` | `18` | `2` | `20` | `21` | `3` | `4` | `5` | `7` | `8` | `9` | `19` | `22`
+  - `@n` — always; values seen: `6` | `15` | `8` | `9` | `16` | `21` | `1` | `2` | `3` | `4` | `5` | `7` | `10` | `11` | `12` | `13` | `14` | `17` | `18` | `20` | `19` | `22` | `23`
   - `@unit` — always; always `issue`
 
 #### `<idno>`
@@ -402,7 +400,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 - Leaf — text content only.
 - Attributes:
   - `@type` — often; values seen: `publication` | `accessed`
-  - `@when` — often; values: `2017-09`, `2022-12`, `2014-06`, `2019-06`, `2020-01` (and others)
+  - `@when` — often; values: `2017-09`, `2018-02`, `2018-11`, `2022-12`, `2023-03` (and others)
 
 #### `<publisher>`
 - Appears under `TEI/teiHeader/fileDesc/publicationStmt`.
@@ -468,16 +466,21 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 #### `<orgName>`
 - Appears under `TEI/teiHeader/fileDesc/titleStmt/author/affiliation`.
 - Leaf — text content only.
+- Attributes:
+  - `@ref` — often; values: `https://ror.org/01faaaf77`, `https://ror.org/0213rcc28`, `https://ror.org/00rcxh774`, `https://ror.org/00fbnyb24`, `https://ror.org/00613ak93` (and others)
 
 #### `<placeName>`
 - Appears under `TEI/teiHeader/fileDesc/titleStmt/author/affiliation`.
 - Leaf — text content only.
 - Attributes:
-  - `@ref` — usually; open (free identifier or URL)
+  - `@ref` — always; open (free identifier or URL)
 
 #### `<affiliation>`
 - Appears under `TEI/teiHeader/fileDesc/titleStmt/author`, `TEI/text/body/div/head`.
 - Children: `[orgName, placeName]` (always).
+- Attributes:
+  - `@ref` — often; open (free identifier or URL)
+  - `@red` — rare; always `https://ror.org/02be6w209/`
 
 #### `<email>`
 - Appears under `TEI/teiHeader/fileDesc/titleStmt/author`.
@@ -503,7 +506,7 @@ Cases where the empirical corpus does not match `ride.odd`. Each item is either 
 - Common children: `ref`.
 
 #### `<del>`
-- Appears under `TEI/text/body/div/div/p/mod/subst`, `TEI/text/body/div/p`, `TEI/text/body/div/p/list/item`.
+- Appears under `TEI/text/body/div/div/p/mod/subst`, `TEI/text/body/div/p`, `TEI/text/body/div/div/p/mod`.
 - Common children: `ref`, `emph`.
 
 #### `<seg>`

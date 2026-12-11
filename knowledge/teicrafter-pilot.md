@@ -15,6 +15,8 @@ related:
 
 # RIDE-Pilot mit drei Self-Audits
 
+> Historischer Pilotbericht (Stand August/Oktober 2026, eingefroren). Dieser Bericht dokumentiert den Workflow-Stand vor der Umstellung am 2026-12-11 auf `i-d-e/ride` als direkte Master-Quelle und dem Wegfall der WeasyPrint-PDF-Erzeugung. Den aktuellen Draft-Workflow beschreibt die `README.md` des Repositories.
+
 ## Auftrag und Ergebnis
 
 Der Pilot erprobt den neuen RIDE-Workflow mit drei realen Forschungswerkzeugen: teiCrafter, SZD-HTR und ZBZ-OCR-TEI. Für jedes Werkzeug liegt ein englischer, als Draft und Self-Audit gekennzeichneter Review-Entwurf vor. Alle drei Entwürfe erläutern die Beteiligung agentischer KI an Analyse, Formulierung, Fragebogenzuordnung und Diagrammerstellung. Die fachliche Prüfung und Verantwortung bleiben ausdrücklich bei den menschlichen Autor:innen.
