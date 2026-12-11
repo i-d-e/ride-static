@@ -36,48 +36,51 @@ flowchart LR
 
 ## Editorial workflow
 
-### Publish a review or a new issue
+This section walks through the everyday tasks of the editorial team, what to change for each goal, and why the workflow is split this way.
 
-1. Add the review folder to [i-d-e/ride](https://github.com/i-d-e/ride) under `issues/issue{NN}/{slug}/` containing `{slug}-tei.xml`, `{slug}.pdf`, and `pictures/`.
-2. For a new issue, add a `metadata.yaml` file in `issues/issue{NN}/metadata.yaml` (in `i-d-e/ride`, or as fallback in `ride-static/issues/{N}/metadata.yaml`):
+### Publish a review
 
-   ```yaml
-   issue: '23'
-   title: 'Issue 23: Scholarly Editions'
-   doi: 10.18716/ride.a.23
-   status: regular              # or "rolling" for open volumes
-   publication_date: 2026-09
-   editors:
-     - name: Ulrike Henny-Krahmer
-       affiliation: Universität Rostock
-       orcid: https://orcid.org/0000-0003-2852-065X
-     - name: Finnja Borchardt
-       role: assistant
-   ```
+Add the review folder to [i-d-e/ride](https://github.com/i-d-e/ride) under `issues/issue{NN}/{slug}/` containing the TEI file (`{slug}-tei.xml`), the finished PDF (`{slug}.pdf`), and the `pictures/` folder.
 
-   Only `issue` is required. Optional keys are `title`, `doi`, `status`, `publication_date`, `description`, `editors`, and `contribution_order`. Unknown keys fail the build so typos are caught early.
-3. On the next build (triggered manually or via `repository_dispatch` from `i-d-e/ride`), the home page, issue list, reviewer list, tags, feeds, sitemap, search index, and OAI-PMH snapshot update automatically.
+Why: keeping all published data in `i-d-e/ride` avoids duplicate copies. The website reads the TEI directly from there, links the TEI and PDF downloads straight to the master files, and updates the issue page, reviewer list, tags, search, and feeds automatically on the next build.
 
-Wordcloud thumbnails currently live under `static/images/wordclouds/{review_id}.png` until moved into `i-d-e/ride`. Regenerate one locally with `uv run python scripts/wordclouds.py --review <slug>`.
+### Start a new issue
 
-### Preview unpublished reviews privately
+Add a small `metadata.yaml` file in the issue folder (`issues/issue{NN}/metadata.yaml` in `i-d-e/ride`, or in `ride-static/issues/{N}/metadata.yaml` until moved there):
 
-Confidential reviews must stay in the private `i-d-e/ride-editors` repository so unfinished TEI files are not visible on public GitHub. A draft review uses `<revisionDesc status="draft">` and a provisional `xml:id` in the form `draft.{lowercase-slug}` (DOI may be omitted).
+```yaml
+issue: '23'
+title: 'Issue 23: Scholarly Editions'
+doi: 10.18716/ride.a.23
+status: regular              # use "rolling" for open issues
+publication_date: 2026-09
+editors:
+  - name: Ulrike Henny-Krahmer
+    affiliation: Universität Rostock
+    orcid: https://orcid.org/0000-0003-2852-065X
+  - name: Finnja Borchardt
+    role: assistant
+```
 
-- **Local preview:** Run `uv run python -m src.build --include-drafts` followed by `uv run python -m http.server -d site` and open `http://localhost:8000/drafts/` or `http://localhost:8000/issues/{N}/{draft-id}/`.
-- **Shared non-public preview (open in Issue #5):** Because GitHub Pages has no password protection below GitHub Enterprise, the intended setup for author and editor review is to run the `--include-drafts` build from the private `i-d-e/ride-editors` repository and deploy it to a password-protected preview host (such as a protected directory on the IDE server or a preview subdomain behind Cloudflare Access). Once approved, moving the review folder into the public `i-d-e/ride` repository publishes it automatically.
+Why: the TEI files describe individual reviews, while `metadata.yaml` provides the issue title, issue DOI, publication date, and editor list for the overview pages. Only `issue` is required; misspelled field names stop the build so mistakes do not go unnoticed.
 
-Draft pages carry a visible draft notice and `noindex, nofollow`, and they stay excluded from issue pages, navigation, search, feeds, sitemap, OAI-PMH, corpus exports, and redirects.
+### Check a review privately before publication
 
-### Edit editorial pages, labels, and navigation
+Keep unfinished reviews in the private `i-d-e/ride-editors` repository and mark the TEI header with `<revisionDesc status="draft">` (a provisional `xml:id` like `draft.my-review` is allowed, and the DOI can still be empty).
 
-- **Editorial pages (About, Team, Imprint, Criteria, Guidelines):** Stored as TEI XML under `pages/` and validated against `schema/ride-pages.rng`. File paths mirror URLs (`pages/about/team.xml` becomes `/about/team/`). Data-driven pages (`data/charts`, `data/questionnaires`) and home-page widgets stay Markdown under `content/`.
-- **Navigation and UI labels:** Global menus live in `config/navigation.yaml`, and interface labels can be overridden in `content/strings.yaml`. Both files are validated during the build.
-- **HTML and CSS rendering:** Article and factsheet HTML live in compact Jinja templates (`templates/html/review.html`, `templates/html/factsheet.html`, `templates/html/partials/render.html`) styled by `static/css/ride.css`. Every change is checked automatically by the test suite across all issues. For structurally new TEI elements, see `docs/extending.md`.
+Why: anything committed to a public GitHub repository is readable by everyone, even if it is not linked on the website. Keeping drafts in the private repository protects unpublished texts, while the `draft` status tells the generator to exclude them from all public lists, feeds, and search. For shared checking by editors and authors, the draft build is meant to be published on a password-protected preview host (to be selected in Issue #5). Once approved, moving the folder to `i-d-e/ride` publishes the review.
 
-### Public workflow examples
+To preview a draft locally on your own computer, run `uv run python -m src.build --include-drafts` followed by `uv run python -m http.server -d site` and open `http://localhost:8000/drafts/`.
 
-Three explicitly approved, AI-assisted self-audits remain under `issues/19/reviews/` as public draft-workflow examples ([`/drafts/`](https://i-d-e.github.io/ride-static/drafts/)). They are marked `noindex`, excluded from all formal publication outputs, and serve only to demonstrate the bundle preview mechanism.
+### Edit website pages, menus, labels, or layout
+
+- **About, Team, Imprint, Guidelines:** Edit the TEI files under `pages/`. The file path determines the web address, so `pages/about/team.xml` becomes `/about/team/`.
+- **Navigation and interface wording:** Edit `config/navigation.yaml` to change the top menu, or `content/strings.yaml` to adjust headings and button labels.
+- **Article and factsheet layout:** Edit the HTML templates under `templates/html/` (`review.html`, `factsheet.html`, `partials/render.html`) or the styling in `static/css/ride.css`.
+
+Why this stays safe: every change in `ride-static` is automatically checked by a test suite across all published issues before going live, so an edit for a new issue cannot silently break an older one. For adding a brand-new TEI element, see `docs/extending.md`.
+
+Note on [`/drafts/`](https://i-d-e.github.io/ride-static/drafts/): the three AI-assisted self-audits under `issues/19/reviews/` are public test examples that demonstrate the preview view without affecting any published issue.
 
 ## Local setup and build
 
