@@ -37,9 +37,11 @@ def check(report: dict, baseline: dict) -> list[str]:
     ]
     if validation["files_with_errors"]:
         errors.append("Validation contains hard errors")
-    for kind in ("missing", "unparseable"):
-        if report["assets"][kind]:
-            errors.append(f"Unresolved figure assets: {kind}={report['assets'][kind]}")
+    allowed_missing = baseline.get("expected_missing_assets", 0)
+    if report["assets"]["missing"] > allowed_missing:
+        errors.append(f"Unresolved figure assets: missing={report['assets']['missing']}")
+    if report["assets"]["unparseable"]:
+        errors.append(f"Unresolved figure assets: unparseable={report['assets']['unparseable']}")
     return errors
 
 

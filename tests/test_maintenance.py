@@ -176,7 +176,7 @@ def test_legacy_diagnostics_detect_regression_and_allow_repairs() -> None:
     assert not check(repaired, baseline)
     report["validation"]["findings"].append(finding)
     assert any("New legacy finding" in error for error in check(report, baseline))
-    report["assets"]["missing"] = 1
+    report["assets"]["missing"] = baseline.get("expected_missing_assets", 0) + 1
     assert any("Unresolved figure" in error for error in check(report, baseline))
     report["validation"] = None
     with pytest.raises(ValueError, match="validation enabled"):

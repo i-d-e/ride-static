@@ -1,377 +1,944 @@
 {
   "schema_version": 1,
-  "recorded": "2026-10-17",
-  "meaning": "Observed inherited validation drift, not editorial approval. Resolved findings may disappear. New or multiplied findings require investigation.",
+  "recorded": "2026-12-11",
+  "meaning": "Observed inherited validation drift in i-d-e/ride, not editorial approval. Resolved findings may disappear. New or multiplied findings require investigation.",
+  "expected_missing_assets": 1,
+  "missing_assets_note": "ride.23.1 (issues/issue23/heldenplatz/heldenplatz-tei.xml) references picture-8.png which is missing in i-d-e/ride.",
   "findings": [
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue01/carolingian_scholarship/carolingian_scholarship-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue01/codex_sinaiticus/codex_sinaiticus-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue01/leal_conselheiro/leal_conselheiro-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue01/nietzschesource/nietzschesource-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue02/fleischmann/fleischmann-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue02/lpc/lpc-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue02/sga/sga-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue02/zuercher_sommer/zuercher_sommer-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue03/commedia/commedia-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue03/godwin/godwin-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue03/melville/melville-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue03/petrus_plaoul/petrus_plaoul-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue03/whistler/whistler-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue04/digitalthoreau/digitalthoreau-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue04/entretenida/entretenida-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue04/klee/klee-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue04/montfort/montfort-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue04/welschergast/welschergast-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue05/1641/1641-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue05/bdmp/bdmp-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue05/damaboba/damaboba-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue05/janeausten/janeausten-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue05/wba/wba-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/celt/celt-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/dta/dta-tei.xml",
+      "message": "Did not expect element affiliation there",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/dta/dta-tei.xml",
+      "message": "Element author has extra content: affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/dta/dta-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/editorial/editorial-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue06/ee/ee-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/gasonnets/gasonnets-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/larepubblica/larepubblica-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/litteraturbanken/litteraturbanken-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue06/ri/ri-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/spectateurs/spectateurs-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/varitext/varitext-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue06/wwr/wwr-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue07/casebooks/casebooks-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue07/cbf/cbf-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue07/faust/faust-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue07/hesperia/hesperia-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue07/wba_upgrade/wba_upgrade-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue08/anemoskala/anemoskala-tei.xml",
+      "message": "Did not expect element affiliation there",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/anemoskala/anemoskala-tei.xml",
+      "message": "Element author has extra content: affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/anemoskala/anemoskala-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/editorial/editorial-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue08/perseus/perseus-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/phi/phi-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/theatreclassique/theatreclassique-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Did not expect element p there",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Did not expect element ref there",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Element body has extra content: div",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Element p has extra content: figure",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Element text failed to validate content",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue08/wikisource/wikisource-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue09/corlec/corlec-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue09/editorial/editorial-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue09/europarl/europarl-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue09/intercorp/intercorp-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue09/papyri-info/papyri-info-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue09/shakespeare-plays/shakespeare-plays-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue10/ema/ema-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue10/escher/escher-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue10/ps/ps-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Did not expect element body there",
       "occurrences": 1
     },
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Did not expect element div there",
       "occurrences": 1
     },
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Did not expect element front there",
       "occurrences": 1
     },
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/10/reviews/twain-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/11/reviews/collationtools-tei.xml",
+      "file": "issues/issue10/twain/twain-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue11/collationtools/collationtools-tei.xml",
       "message": "Invalid attribute m for element taxonomy",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue11/collationtools/collationtools-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue11/ediarum/ediarum-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue11/omeka/omeka-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue11/reledmac/reledmac-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue11/tustep/tustep-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue12/berliner-intellektuelle/berliner-intellektuelle-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue12/darwin-correspondence/darwin-correspondence-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue12/sauer-seuffert/sauer-seuffert-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue12/wega/wega-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue13/confessio/confessio-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue13/ehd/ehd-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue13/koeppen-jugend/koeppen-jugend-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue13/ldm/ldm-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue13/victorians/victorians-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue14/baumeisterbuecher/baumeisterbuecher-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue14/carlyle-addams/carlyle-addams-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue14/corema/corema-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/14/reviews/decameron-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
       "message": "Expecting element figure, got ref",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/digital-mappa-tei.xml",
+      "file": "issues/issue14/decameron/decameron-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue14/galileo/galileo-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/digital-mappa/digital-mappa-tei.xml",
       "message": "Did not expect element front there",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/digital-mappa-tei.xml",
+      "file": "issues/issue15/digital-mappa/digital-mappa-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/digital-mappa-tei.xml",
+      "file": "issues/issue15/digital-mappa/digital-mappa-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/digital-mappa-tei.xml",
+      "file": "issues/issue15/digital-mappa/digital-mappa-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/digital-mappa/digital-mappa-tei.xml",
       "message": "Invalid attribute rend for element p",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/transkribus-tei.xml",
+      "file": "issues/issue15/lakomp/lakomp-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/mei-friend/mei-friend-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/stylo/stylo-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/teicat/teicat-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/teitok/teitok-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/transkribus/transkribus-tei.xml",
       "message": "Did not expect element front there",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/transkribus-tei.xml",
+      "file": "issues/issue15/transkribus/transkribus-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/transkribus-tei.xml",
+      "file": "issues/issue15/transkribus/transkribus-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/15/reviews/transkribus-tei.xml",
+      "file": "issues/issue15/transkribus/transkribus-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue15/transkribus/transkribus-tei.xml",
       "message": "Invalid attribute style for element p",
       "occurrences": 1
     },
     {
-      "file": "issues/16/reviews/editorial-tei.xml",
+      "file": "issues/issue16/benjamin-digital/benjamin-digital-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue16/briefportal-leibniz/briefportal-leibniz-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue16/editorial/editorial-tei.xml",
       "message": "Invalid attribute ref for element affiliation",
       "occurrences": 3
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue16/fontane-notebooks/fontane-notebooks-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 3
+    },
+    {
+      "file": "issues/issue16/koenigsfelden/koenigsfelden-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue16/tagebuecher-christian-ii/tagebuecher-christian-ii-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue17/austin-papers/austin-papers-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue17/duerrenmatt/duerrenmatt-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue17/europaeische-religionsfrieden/europaeische-religionsfrieden-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue17/okopenko/okopenko-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue17/semper-edition/semper-edition-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue18/bufalini/bufalini-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Element p has extra content: figure",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/catullus-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
       "message": "Expecting element figure, got ref",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/furnace-fugue-tei.xml",
+      "file": "issues/issue18/catullus/catullus-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/furnace-fugue-tei.xml",
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/furnace-fugue-tei.xml",
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
       "message": "Element p has extra content: emph",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/furnace-fugue-tei.xml",
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/18/reviews/furnace-fugue-tei.xml",
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue18/furnace-fugue/furnace-fugue-tei.xml",
       "message": "Invalid attribute style for element hi",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue18/spaengler/spaengler-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue18/sturm/sturm-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue19/chatgpt/chatgpt-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Did not expect element figure there",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Expecting an element head, got nothing",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/openrefine-tei.xml",
+      "file": "issues/issue19/openrefine/openrefine-tei.xml",
       "message": "Invalid attribute ref for element orgName",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/tei-publisher-tei.xml",
+      "file": "issues/issue19/oxygen-framework/oxygen-framework-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue19/tei-publisher/tei-publisher-tei.xml",
       "message": "Did not expect element emph there",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/tei-publisher-tei.xml",
+      "file": "issues/issue19/tei-publisher/tei-publisher-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/tei-publisher-tei.xml",
+      "file": "issues/issue19/tei-publisher/tei-publisher-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/19/reviews/tei-publisher-tei.xml",
+      "file": "issues/issue19/tei-publisher/tei-publisher-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/bayeux-tei.xml",
+      "file": "issues/issue19/tei-publisher/tei-publisher-tei.xml",
+      "message": "Invalid attribute ref for element orgName",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue20/anne-frank/anne-frank-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue20/bayeux/bayeux-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/bayeux-tei.xml",
+      "file": "issues/issue20/bayeux/bayeux-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/bayeux-tei.xml",
+      "file": "issues/issue20/bayeux/bayeux-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/bayeux-tei.xml",
+      "file": "issues/issue20/bayeux/bayeux-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/cupola-tei.xml",
+      "file": "issues/issue20/bayeux/bayeux-tei.xml",
+      "message": "Invalid attribute red for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue20/cupola/cupola-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/cupola-tei.xml",
+      "file": "issues/issue20/cupola/cupola-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/cupola-tei.xml",
+      "file": "issues/issue20/cupola/cupola-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/cupola-tei.xml",
+      "file": "issues/issue20/cupola/cupola-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/cupola-tei.xml",
+      "file": "issues/issue20/cupola/cupola-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/cupola/cupola-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/20/reviews/jean-paul-tei.xml",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
       "message": "Expecting element figure, got ref",
       "occurrences": 1
     },
     {
-      "file": "issues/21/reviews/editorial-tei.xml",
-      "message": "Did not expect element country there",
-      "occurrences": 2
-    },
-    {
-      "file": "issues/21/reviews/editorial-tei.xml",
-      "message": "Invalid attribute ref for element orgName",
+      "file": "issues/issue20/jean-paul/jean-paul-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
       "occurrences": 1
     },
     {
-      "file": "issues/22/reviews/arendt-tei.xml",
+      "file": "issues/issue20/schopenhauer/schopenhauer-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue21/editorial/editorial-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 3
+    },
+    {
+      "file": "issues/issue21/everynamecounts/everynamecounts-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue21/makingandknowing/makingandknowing-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue21/papyrieditor/papyrieditor-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 2
+    },
+    {
+      "file": "issues/issue21/whatsonthemenu/whatsonthemenu-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Did not expect element p there",
       "occurrences": 2
     },
     {
-      "file": "issues/22/reviews/arendt-tei.xml",
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Did not expect element ref there",
       "occurrences": 1
     },
     {
-      "file": "issues/22/reviews/arendt-tei.xml",
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Element body has extra content: div",
       "occurrences": 1
     },
     {
-      "file": "issues/22/reviews/arendt-tei.xml",
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Element p has extra content: text",
       "occurrences": 1
     },
     {
-      "file": "issues/22/reviews/arendt-tei.xml",
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Element text failed to validate content",
       "occurrences": 1
     },
     {
-      "file": "issues/6/reviews/editorial-tei.xml",
-      "message": "Invalid attribute ref for element orgName",
-      "occurrences": 2
-    },
-    {
-      "file": "issues/8/reviews/editorial-tei.xml",
+      "file": "issues/issue22/arendt/arendt-tei.xml",
       "message": "Invalid attribute ref for element affiliation",
-      "occurrences": 2
-    },
-    {
-      "file": "issues/8/reviews/wikisource-tei.xml",
-      "message": "Did not expect element p there",
       "occurrences": 1
     },
     {
-      "file": "issues/8/reviews/wikisource-tei.xml",
-      "message": "Did not expect element ref there",
-      "occurrences": 1
-    },
-    {
-      "file": "issues/8/reviews/wikisource-tei.xml",
-      "message": "Element body has extra content: div",
-      "occurrences": 1
-    },
-    {
-      "file": "issues/8/reviews/wikisource-tei.xml",
-      "message": "Element p has extra content: figure",
-      "occurrences": 1
-    },
-    {
-      "file": "issues/8/reviews/wikisource-tei.xml",
-      "message": "Element text failed to validate content",
-      "occurrences": 1
-    },
-    {
-      "file": "issues/9/reviews/editorial-tei.xml",
+      "file": "issues/issue22/gaskell/gaskell-tei.xml",
       "message": "Invalid attribute ref for element affiliation",
-      "occurrences": 2
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue23/heldenplatz/heldenplatz-tei.xml",
+      "message": "Did not expect element affiliation there",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue23/heldenplatz/heldenplatz-tei.xml",
+      "message": "Element author has extra content: affiliation",
+      "occurrences": 1
+    },
+    {
+      "file": "issues/issue23/heldenplatz/heldenplatz-tei.xml",
+      "message": "Invalid attribute ref for element affiliation",
+      "occurrences": 1
     }
   ]
 }
