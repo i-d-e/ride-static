@@ -127,19 +127,21 @@ Published reviews live in the sibling [i-d-e/ride](https://github.com/i-d-e/ride
      - ride.a.23.7
    ```
    Only `issue:` is required. Schema (`src/render/issues_config.py`): `title`, `doi`, `status` (`regular`/`rolling`), `publication_date`, `description`, `editors[]`, `contribution_order[]`. Typos in field names break the build (no silent fail).
-2. Add the first reviews under `issues/{N}/reviews/` as above.
+2. Add the first reviews to `issues/issue{NN}/{slug}/` in `i-d-e/ride` (TEI XML, PDF, and `pictures/`).
 3. The home page and issue-overview pages pick the new issue up on the next build; no further wiring needed.
 
 ### Preview before publication
 
-The workflow distinguishes public examples from confidential editorial drafts. Explicitly approved examples committed to this public repository appear on GitHub Pages with a draft notice and `noindex`; they remain excluded from all formal publication outputs. Confidential reviews stay in the private companion repository until a password-protected staging service has been selected. For local review, run
+The workflow distinguishes public workflow examples from confidential editorial drafts. For unpublished reviews that editors and authors need to check privately before release, keep the draft files in the private `i-d-e/ride-editors` repository and deploy the `--include-drafts` build to a password-protected preview host (for example a protected directory on the IDE server or a preview subdomain behind Cloudflare Access — open decision in Issue #5). Once approved, move the review folder into the public `i-d-e/ride` repository to publish it automatically.
+
+For local review on your own machine, run
 
 ```sh
 uv run python -m src.build --include-drafts
 uv run python -m http.server -d site
 ```
 
-and open `http://localhost:8000/drafts/` or `http://localhost:8000/issues/{N}/{draft-id}/`. Add `--pdf` only on a system with the native WeasyPrint dependencies installed; the deployment CI installs them, while a default Windows Python environment usually does not.
+and open `http://localhost:8000/drafts/` or `http://localhost:8000/issues/{N}/{draft-id}/`. Explicitly approved public examples committed under `issues/{N}/reviews/` in `ride-static` appear on GitHub Pages with a draft notice and `noindex`, while remaining excluded from all formal publication outputs.
 
 ### Edit an editorial page (Editorial, Imprint, Criteria, …)
 
@@ -154,9 +156,7 @@ The URL mirrors the file location (URL scheme v2). A file directly under `pages/
 
 ### Adjust TEI-to-HTML rendering
 
-Presentation changes edit `templates/html/partials/render.html` and the relevant CSS. Update `config/element-mapping.yaml` alongside them as the tested presentation reference. The build does not load that mapping. See `docs/extending.md` for the actual extension paths.
-
-For new TEI elements or new domain shapes, see `docs/extending.md` (six files to touch: parser, dataclass, mapping, template, CSS, test).
+Presentation changes edit `templates/html/partials/render.html` and `static/css/ride.css`. For new TEI elements or new domain shapes, see `docs/extending.md` (parser, dataclass, template, CSS, and test).
 
 ## Build workflow
 
@@ -170,13 +170,13 @@ uv run python -m src.build                           # full build → site/
 uv run python -m http.server -d site                 # local preview at http://localhost:8000
 ```
 
-`--pdf`, `--linkcheck`, `--base-url` and the remaining build flags are documented in full in `knowledge/pipeline.md`.
+`--include-drafts`, `--linkcheck`, `--base-url` and the remaining build flags are documented in `knowledge/pipeline.md`.
 
-`uv run python -m src.build` parses the TEI and renders the selected outputs. It then runs Relax NG and the selected existing ODD Schematron rules, writes the diagnostic report and rejects hard failures. Missing schemas abort validation. Strict bundle findings, unresolved bundle assets, parse/render errors and requested PDF failures prevent a successful build. Historical validation warnings retain their explicit compatibility policy. A complete CI build also runs `uv run python scripts/check_legacy.py` to detect additional warnings and unresolved picture sources.
+`uv run python -m src.build` reads the published reviews from `../ride/issues/` (`RIDE_ROOT` override), renders the static HTML and machine-readable outputs, and runs Relax NG plus the selected ODD Schematron rules. Missing schemas abort validation; strict bundle findings and parse/render errors fail the build, while historical validation drift remains warning-only. CI also runs `uv run python scripts/check_legacy.py` to guard against new warnings or unresolved figures.
 
-`schema/ride.odd` is the editable review schema source. `schema/ride.rng` is deterministic generated output. The pinned TEI Stylesheets and the compilation commands are documented in `CONTRIBUTING.md`; CI rejects any ODD/RNG drift.
+`schema/ride.odd` is the editable review schema source; `schema/ride.rng` is generated from it. Compilation commands are documented in `CONTRIBUTING.md`, and CI rejects any ODD/RNG drift.
 
-Each run records `site/api/build-info.json` with source commit, actual build time, picture-checkout revision and dirty state, validation findings, asset report and licence.
+Each run writes `site/api/build-info.json` with source commit, build time, `i-d-e/ride` checkout revision, validation findings, asset report, linked PDF count, and licence.
 
 ### Discovery scripts
 
@@ -184,11 +184,9 @@ Stage-0/1 introspection lives in `scripts/`. Each script exposes `run(...)` for 
 
 ## Deploy workflow
 
-Single workflow at `.github/workflows/build.yml`. Triggers on push to `main` (TEI / content / code paths), on manual `workflow_dispatch`, and on a notification from a companion repository (GitHub `repository_dispatch`): a push to `i-d-e/ride` (picture updates) or `i-d-e/ride-editors` (work in progress) can rebuild this site, because those pushes do not reach this repository on their own. The notification needs a small one-time setup per companion repository — one workflow file plus one access token; copy-ready templates and instructions are in `docs/upstream-workflows/`.
+Single workflow at `.github/workflows/build.yml`. Triggers on push to `main`, on manual `workflow_dispatch`, and on a `repository_dispatch` from `i-d-e/ride` (`corpus-updated`) or `i-d-e/ride-editors` (`editors-updated`). Copy-ready sender workflows live in `docs/upstream-workflows/`.
 
-The workflow checks out this repo plus `i-d-e/ride` for picture assets and the pinned TEI Stylesheets for schema verification. It installs the locked uv environment and WeasyPrint system libraries, checks ODD/RNG synchronization, runs Ruff, pytest and the discovery scripts, builds the public site with PDFs and approved draft previews, and creates a separate downloadable draft-preview artifact before deploying `site/` to GitHub Pages. Draft previews remain outside issue listings, feeds, sitemap, OAI-PMH, corpus data, redirects, navigation, and Pagefind search.
-
-The second checkout is the only remaining external dependency; it can drop once the ~437 MB of picture assets migrate into this repo (Git-LFS likely needed).
+The workflow checks out `ride-static`, the master data repository `i-d-e/ride`, and the pinned TEI Stylesheets for schema verification. It installs the locked `uv` environment, verifies ODD/RNG synchronization, runs Ruff, pytest, Node tests, and discovery scripts, builds the public site (linking published TEI XML and PDF downloads directly to `i-d-e/ride` and copying figures into `site/`), builds the Pagefind search index, uploads a downloadable `draft-review-preview` artifact, and deploys `site/` to GitHub Pages.
 
 ## Further reading
 
@@ -196,15 +194,15 @@ The second checkout is the only remaining external dependency; it can drop once 
 - `CLAUDE.md` — repository layout, script outputs, project conventions.
 - `docs/extending.md` — adding a TEI element or render variant.
 - `docs/url-scheme.md` — versioned URL contract.
-- `knowledge/` — Obsidian-style vault with its own index (`knowledge/INDEX.md`): corpus reference (`data.md`, `schema.md`), design intent (`architecture.md`, `pipeline.md`), product specification (`specification.md`, `interface.md`). Cross-references use `[[wikilink]]` notation.
+- `knowledge/` — Obsidian-style vault with its own index (`knowledge/INDEX.md`): corpus reference (`data.md`, `schema.md`), design intent (`architecture.md`, `pipeline.md`, `workflow.md`), product specification (`specification.md`, `interface.md`), parity check (`parity.md`), and OAI-PMH (`oai-pmh-statisch.md`). Cross-references use `[[wikilink]]` notation.
 - `knowledge/journal.md` — session-by-session decisions and current entry point.
 
 Per-directory READMEs describe their own folder:
 
 - `scripts/README.md` — Stage 0/1 discovery scripts and their JSON/Markdown outputs.
 - `src/README.md` — parser, model, render, and build modules with the data flow.
-- `config/README.md` — `navigation.yaml` and the spec-only `element-mapping.yaml`.
-- `static/README.md` — css, js modules, fonts, and vendored image assets.
+- `config/README.md` — `navigation.yaml` and legacy baseline/URL tables.
+- `static/README.md` — CSS, JS modules, and image assets.
 
 ## Status
 
