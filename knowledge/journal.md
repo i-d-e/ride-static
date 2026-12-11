@@ -30,6 +30,14 @@ Three persistence layers run in parallel for this project: `CLAUDE.md` for proje
 
 ---
 
+## 2026-12-11 — Read published TEIs and PDFs directly from i-d-e/ride (Issue #7)
+
+**Ziel:** Stop duplicating published TEI files and PDFs in `ride-static` as requested in Issue #7, read the corpus directly from the sibling `i-d-e/ride` checkout, drop WeasyPrint PDF generation, and identify every concrete upstream issue before replying to the editors.
+**Erledigt:** On branch `issue-7-ride-data-source`, switched `src/_corpus.py`, `src/build.py`, `src/validate.py`, `src/render/issues_config.py`, and the six Tier-1 discovery scripts to read `../ride/issues/issue{NN}/{slug}/{slug}-tei.xml` directly while keeping local draft review bundles and fallback `issues/{N}/metadata.yaml` working. Removed the copied `issues/*/reviews/*-tei.xml` files, removed `src/render/pdf.py`, `tests/test_render_pdf.py`, the `weasyprint` dependency (`pyproject.toml`, `uv.lock`), the GTK apt step, and the ineffective `timeout: 1800000` line in `.github/workflows/build.yml`. Review pages, factsheets, and MARCXML `856 $u` now link directly to the raw TEI XML and PDF files in `i-d-e/ride`. Verified against a temporary patched copy of `i-d-e/ride` `master` (`f6e3d4e`, 119 reviews including Issue 23 `heldenplatz` + 3 local drafts): all 119 PDFs and TEIs link directly to `i-d-e/ride`, and `site/` without figures shrinks to 46.7 MB (~500 MB with figures, down from ~846 MB).
+**Entscheidungen:** Kept this refactor on branch `issue-7-ride-data-source` rather than `main` because `i-d-e/ride` `master` currently contains four hard build blockers that would break the live Pages deploy: malformed XML in `issue20/schopenhauer/schopenhauer-tei.xml` (line 16) and `issue21/editorial/editorial-tei.xml` (lines 27 and 38), plus `xml:id`/DOI mismatches in `issue21/everynamecounts` (`ride.1.1` vs `10.18716/ride.a.21.1`) and `issue22/gaskell` (`ride.22.1` vs `10.18716/ride.a.22.4`). Kept `issues/{N}/metadata.yaml` as fallback until `i-d-e/ride` carries per-issue `metadata.yaml` files.
+**Offen:** Reply to Issue #7 with the concrete upstream fixes needed in `i-d-e/ride` (plus missing `picture-8.png` in `issue23/heldenplatz` and `ride.6.9`, and the stray `.docx` in `issue15/transkribus/pictures/`), confirm the figure-hosting split and wordcloud/`metadata.yaml` placement, update `config/legacy-findings.json` once `i-d-e/ride` parses cleanly, then merge to `main`. Issue #8 (XSLT) stays separate for later.
+**Nächster Einstieg:** Once `i-d-e/ride` fixes the four TEI files, re-run `pytest`, `scripts/check_legacy.py` (refreshing baseline paths to `issues/issue{NN}/...`), and merge `issue-7-ride-data-source` into `main`.
+
 ## 2026-11-10 — Close the content, OAI and query-address gaps the parity check left
 
 **Ziel:** Take over the six published contributions missing from the corpus, serve OAI-PMH as the live endpoint does, and answer `/?s=` and `/?p=`.

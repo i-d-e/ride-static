@@ -21,7 +21,7 @@ from lxml import etree
 from _tei import TEI_NS, XML_LANG_ATTR, attr_localname, localname, normalize
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT / "issues"
+TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 MAX_SAMPLES_PER_ELEMENT = 3

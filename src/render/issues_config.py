@@ -120,9 +120,18 @@ def parse_issue_config(path: Path) -> IssueConfig:
         raise ValueError(f"{path.name}: contribution_order must be a list of review IDs")
     order = tuple(str(rid) for rid in raw_order) if raw_order else None
 
-    # Issue number defaults to the YAML's parent directory (issues/{N}/metadata.yaml).
+    # Issue number defaults to the YAML's parent directory
+    # (issues/{N}/metadata.yaml or ../ride/issues/issue{NN}/metadata.yaml).
     # Falls back to ``path.stem`` for backward compatibility with flat YAMLs.
-    issue_no = str(raw.get("issue") or path.parent.name or path.stem)
+    raw_issue = raw.get("issue")
+    if raw_issue is not None:
+        issue_no = str(raw_issue)
+    else:
+        parent_name = path.parent.name
+        if parent_name.startswith("issue") and parent_name[5:].isdigit():
+            issue_no = str(int(parent_name[5:]))
+        else:
+            issue_no = parent_name or path.stem
     pub_date = raw.get("publication_date")
     if pub_date is not None:
         pub_date = str(pub_date)
@@ -157,14 +166,26 @@ def _parse_editor(entry, file_label: str) -> IssueEditor:
     )
 
 
-def discover_issue_configs(content_dir: Path = ISSUES_DIR) -> dict[str, IssueConfig]:
-    """Load every ``issues/*/metadata.yaml``. Returns a mapping issue → config."""
-    if not content_dir.exists():
-        return {}
-    return {
-        cfg.issue: cfg
-        for cfg in (parse_issue_config(p) for p in sorted(content_dir.glob("*/metadata.yaml")))
-    }
+def discover_issue_configs(
+    content_dir: Path = ISSUES_DIR,
+    *,
+    ride_issues_dir: Optional[Path] = None,
+) -> dict[str, IssueConfig]:
+    """Load issue ``metadata.yaml`` files from ``content_dir`` and optional ``ride_issues_dir``.
+
+    Files in ``ride_issues_dir`` (``issue{NN}/metadata.yaml`` in ``i-d-e/ride``)
+    take precedence over fallback files in ``content_dir``.
+    """
+    configs: dict[str, IssueConfig] = {}
+    if content_dir.exists():
+        for p in sorted(content_dir.glob("*/metadata.yaml")):
+            cfg = parse_issue_config(p)
+            configs[cfg.issue] = cfg
+    if ride_issues_dir is not None and ride_issues_dir.exists():
+        for p in sorted(ride_issues_dir.glob("issue*/metadata.yaml")):
+            cfg = parse_issue_config(p)
+            configs[cfg.issue] = cfg
+    return configs
 
 
 # ── Validation ────────────────────────────────────────────────────────
@@ -241,21 +262,31 @@ def validate_review_locations(
             rel = path.resolve().relative_to(corpus_root)
         except ValueError:
             continue  # not in the canonical corpus tree (test fixture, etc.)
-        # Legacy: {N}/reviews/{slug}-tei.xml. Bundle: {N}/reviews/{slug}/review.xml.
+        # Master data repo: issue{NN}/{slug}/{slug}-tei.xml.
+        # Local legacy: {N}/reviews/{slug}-tei.xml.
+        # Local bundle: {N}/reviews/{slug}/review.xml.
         parts = rel.parts
+        valid_ride = (
+            len(parts) == 3
+            and parts[0].startswith("issue")
+            and parts[0][5:].isdigit()
+            and parts[2].endswith("-tei.xml")
+        )
         valid_legacy = len(parts) == 3 and parts[1] == "reviews"
         valid_bundle = len(parts) == 4 and parts[1] == "reviews" and parts[3] == "review.xml"
-        if not (valid_legacy or valid_bundle):
+        if not (valid_ride or valid_legacy or valid_bundle):
             errors.append(
                 f"{path.name}: unexpected path {rel} — "
-                "expected issues/{N}/reviews/{slug}-tei.xml or "
+                "expected issue{NN}/{slug}/{slug}-tei.xml, "
+                "issues/{N}/reviews/{slug}-tei.xml, or "
                 "issues/{N}/reviews/{slug}/review.xml"
             )
             continue
-        folder_issue = parts[0]
+        folder_issue = str(int(parts[0][5:])) if valid_ride else parts[0]
         if folder_issue != review.issue:
+            location = f"issues/{parts[0]}/" if valid_ride else f"issues/{folder_issue}/reviews/"
             errors.append(
-                f"{path.name}: located in issues/{folder_issue}/reviews/ "
+                f"{path.name}: located in {location} "
                 f"but biblScope @n is {review.issue!r} — "
                 f"move the file or fix the TEI header so they agree"
             )

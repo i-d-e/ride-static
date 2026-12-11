@@ -487,6 +487,8 @@ def render_review(
     site: Optional[SiteConfig] = None,
     env: Optional[Environment] = None,
     pdf_available: bool = True,
+    xml_url: Optional[str] = None,
+    pdf_url: Optional[str] = None,
 ) -> str:
     """Render one Review to a complete HTML page string."""
     from src.render.jsonld import to_jsonld_string
@@ -512,6 +514,8 @@ def render_review(
         abstract_section=abstract,
         body_sections=body_sections,
         pdf_available=pdf_available,
+        xml_url=xml_url,
+        pdf_url=pdf_url,
         page_title=review.title,
         page_url=(
             review_url(review, site.base_url) if site.base_url and not review.is_draft else None

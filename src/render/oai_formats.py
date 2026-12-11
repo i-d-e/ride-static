@@ -169,7 +169,12 @@ def _marc_authority(author: Author) -> str:
     return f"{source}{p.identifier_url.rstrip('/').rsplit('/', 1)[-1]}"
 
 
-def marc_metadata(review: Review, page_url: str, build_stamp: str) -> str:
+def marc_metadata(
+    review: Review,
+    page_url: str,
+    build_stamp: str,
+    pdf_url: Optional[str] = None,
+) -> str:
     """MARCXML record. ``build_stamp`` is ``YYYYMMDDhhmmss`` of the build."""
     year, month, _ = _date_parts(review.publication_date)
     lang = language_code(review)
@@ -230,7 +235,7 @@ def marc_metadata(review: Review, page_url: str, build_stamp: str) -> str:
             "856",
             "4",
             "0",
-            [("u", f"{page_url}{review.id}.pdf"), ("q", "pdf"), ("x", "Transfer-URL")],
+            [("u", pdf_url or f"{page_url}{review.id}.pdf"), ("q", "pdf"), ("x", "Transfer-URL")],
         )
     )
     body = "\n".join(fields)
@@ -304,11 +309,17 @@ def doaj_metadata(review: Review, page_url: str) -> str:
     )
 
 
-def metadata(prefix: str, review: Review, page_url: str, build_stamp: str) -> str:
+def metadata(
+    prefix: str,
+    review: Review,
+    page_url: str,
+    build_stamp: str,
+    pdf_url: Optional[str] = None,
+) -> str:
     if prefix == "oai_dc":
         return dc_metadata(review, page_url)
     if prefix == "oai_marcxml":
-        return marc_metadata(review, page_url, build_stamp)
+        return marc_metadata(review, page_url, build_stamp, pdf_url=pdf_url)
     if prefix == "oai_doajxml":
         return doaj_metadata(review, page_url)
     raise ValueError(f"unknown metadata prefix {prefix!r}")

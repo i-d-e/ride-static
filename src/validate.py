@@ -24,10 +24,10 @@ from typing import Iterable, Optional
 
 from lxml import etree, isoschematron
 
-from src._corpus import is_review_bundle, iter_tei_files
+from src._corpus import CORPUS_ROOT, RIDE_ROOT, is_review_bundle, iter_tei_files
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_TEI_DIR = REPO_ROOT / "issues"
+DEFAULT_TEI_DIR = CORPUS_ROOT
 DEFAULT_RNG = REPO_ROOT / "schema" / "ride.rng"
 DEFAULT_ODD = REPO_ROOT / "schema" / "ride.odd"
 SCHEMATRON_RULES = (
@@ -120,10 +120,13 @@ def _classify(_message: str, *, strict: bool = False) -> str:
 
 
 def _display_path(path: Path) -> str:
-    try:
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        return path.name
+    resolved = path.resolve()
+    for base in (RIDE_ROOT.resolve(), REPO_ROOT.resolve()):
+        try:
+            return resolved.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return path.name
 
 
 def validate_file(

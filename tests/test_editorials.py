@@ -22,7 +22,7 @@ EDITORIAL_ISSUES = (6, 8, 9, 16, 21)
 
 
 def _editorial(issue: int):
-    path = CORPUS_ROOT / str(issue) / "reviews" / "editorial-tei.xml"
+    path = CORPUS_ROOT / f"issue{issue:02d}" / "editorial" / "editorial-tei.xml"
     if not path.is_file():
         pytest.skip("editorial TEI not in corpus")
     return parse_review(path)
@@ -38,7 +38,7 @@ def test_editorials_parse_with_doi_and_text(issue: int) -> None:
 
 
 def test_openrefine_is_a_review_with_questionnaire() -> None:
-    path = CORPUS_ROOT / "19" / "reviews" / "openrefine-tei.xml"
+    path = CORPUS_ROOT / "issue19" / "openrefine" / "openrefine-tei.xml"
     if not path.is_file():
         pytest.skip("openrefine TEI not in corpus")
     review = parse_review(path)

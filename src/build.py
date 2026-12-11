@@ -36,7 +36,17 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from src._corpus import is_review_bundle, iter_tei_files
+from src._corpus import (
+    CORPUS_ROOT,
+    LOCAL_ISSUES_ROOT,
+    RIDE_ISSUES_ROOT,
+    RIDE_ROOT as _DEFAULT_RIDE_ROOT,
+    is_review_bundle,
+    iter_draft_bundles,
+    iter_tei_files,
+    ride_pdf_url,
+    ride_tei_url,
+)
 from src.model.page import Page
 from src.model.review import Review
 from src.parser.assets import AssetReport, rewrite_figure_assets
@@ -177,11 +187,11 @@ def _load_strings(path: Path = STRINGS_PATH) -> dict:
     return data
 
 
-CORPUS_DIR = REPO_ROOT / "issues"
-# Issue-Bilder bleiben (vorerst) im Schwester-Repo ../ride/. Die Asset-Pipeline
-# degradiert sauber, wenn der Pfad fehlt — fehlende Bilder erscheinen im
-# Build-Report, brechen den Build aber nicht ab.
-RIDE_ROOT = REPO_ROOT.parent / "ride"
+CORPUS_DIR = CORPUS_ROOT
+# Master TEI reviews, PDFs, and per-issue pictures live in the sibling repo
+# ../ride/ (i-d-e/ride). Local draft bundles and fallback metadata.yaml stay
+# under issues/ in this repository.
+RIDE_ROOT = _DEFAULT_RIDE_ROOT
 SITE_DIR = REPO_ROOT / "site"
 STATIC_DIR = REPO_ROOT / "static"
 
@@ -276,17 +286,27 @@ def _render_review(
     env,
     site: SiteConfig,
     out_root: Path,
-    pdf_available: bool,
-) -> None:
-    """Write a parsed Review to ``site/issues/{N}/{id}/`` plus its TEI."""
+) -> tuple[bool, bool]:
+    """Write a parsed Review to ``site/issues/{N}/{id}/``.
+
+    Reviews coming from ``i-d-e/ride`` link directly to the master TEI XML and
+    PDF in that repository instead of duplicating them into ``site/``. Local
+    draft bundles keep their sibling XML copy. Returns ``(pdf_linked, pdf_missing)``.
+    """
     page_dir = out_root / "issues" / (review.issue or "0") / (review.id or path.stem)
     page_dir.mkdir(parents=True, exist_ok=True)
+
+    xml_url = ride_tei_url(path, ride_root=RIDE_ROOT)
+    pdf_url = ride_pdf_url(path, ride_root=RIDE_ROOT)
+    pdf_available = bool(pdf_url)
 
     html = render_review(
         review,
         site=site,
         env=env,
         pdf_available=pdf_available,
+        xml_url=xml_url,
+        pdf_url=pdf_url,
     )
     (page_dir / "index.html").write_text(html, encoding="utf-8")
 
@@ -301,13 +321,19 @@ def _render_review(
                 site=site,
                 env=env,
                 pdf_available=pdf_available,
+                xml_url=xml_url,
+                pdf_url=pdf_url,
             ),
             encoding="utf-8",
         )
 
-    # Drop the original TEI alongside, per specification.md R3 (download).
-    target_xml = page_dir / f"{review.id or path.stem}.xml"
-    shutil.copyfile(path, target_xml)
+    # Local draft bundles / test fixtures outside i-d-e/ride keep a sibling TEI copy.
+    if xml_url is None:
+        target_xml = page_dir / f"{review.id or path.stem}.xml"
+        shutil.copyfile(path, target_xml)
+
+    pdf_missing = (xml_url is not None) and (pdf_url is None)
+    return pdf_available, pdf_missing
 
 
 def _site_with_navigation(site: SiteConfig, reviews: tuple[Review, ...]) -> SiteConfig:
@@ -571,6 +597,11 @@ def _render_aggregations(
 
 def _iter_corpus(corpus_dir: Path, limit: Optional[int]) -> Iterable[Path]:
     files = list(iter_tei_files(corpus_dir))
+    if corpus_dir.resolve() == CORPUS_DIR.resolve():
+        seen = {p.resolve() for p in files}
+        for bundle in iter_draft_bundles(LOCAL_ISSUES_ROOT):
+            if bundle.resolve() not in seen:
+                files.append(bundle)
     return files[:limit] if limit else files
 
 
@@ -650,7 +681,7 @@ def _check_corpus_consistency(
             + "\n  - ".join(duplicate_dois),
         )
 
-    issue_configs = discover_issue_configs()
+    issue_configs = discover_issue_configs(ride_issues_dir=RIDE_ISSUES_ROOT)
     issue_errors = validate_issue_configs(issue_configs, rendered)
     if issue_errors:
         raise IssueConfigError(
@@ -665,25 +696,32 @@ def _run_render_pass(
     site: SiteConfig,
     out_root: Path,
     failed: list[tuple[Path, Exception]],
-    pdf_available: bool,
-) -> None:
+) -> tuple[int, list[str]]:
     """Render every parsed Review to its per-review page. Per-file render
     failures are appended to ``failed`` (mutated in place) so the build
     finishes and reports them rather than aborting on one bad TEI.
+
+    Returns ``(pdf_linked_count, pdf_missing_ids)``.
     """
+    pdf_linked = 0
+    pdf_missing: list[str] = []
     for path, review in parsed:
         try:
-            _render_review(
+            linked, missing = _render_review(
                 path,
                 review,
                 env,
                 site,
                 out_root,
-                pdf_available=pdf_available,
             )
+            if linked:
+                pdf_linked += 1
+            elif missing:
+                pdf_missing.append(review.id or path.stem)
         except Exception as exc:  # noqa: BLE001
             failed.append((path, exc))
             print(f"render failed: {path.name}: {exc}", file=sys.stderr)
+    return pdf_linked, pdf_missing
 
 
 def _run_validation_layer(
@@ -722,9 +760,8 @@ def _print_build_summary(
     redirect_count: int,
     validation_report,
     link_report,
-    pdf: bool,
-    pdf_count: int,
-    pdf_failed: list,
+    pdf_linked: int,
+    pdf_missing: list[str],
     asset_reports: list,
     wordclouds: int,
     drafts: int,
@@ -764,8 +801,7 @@ def _print_build_summary(
             f"Linkcheck: {link_report.alive} alive, {link_report.dead} dead "
             f"({link_report.probed} probed)"
         )
-    if pdf:
-        print(f"PDF: {pdf_count} rendered, {len(pdf_failed)} failed")
+    print(f"PDF: {pdf_linked} linked from i-d-e/ride, {len(pdf_missing)} missing")
     if wordclouds:
         print(f"Wordclouds: {wordclouds} generated from review bundles")
     if drafts:
@@ -780,7 +816,6 @@ def _raise_for_hard_failures(
     failed: list[tuple[Path, Exception]],
     validation_report: Optional[ValidationReport],
     asset_reports: list[AssetReport],
-    pdf_failed: list[tuple[str, str]],
 ) -> None:
     """Fail CI after all actionable diagnostics have been collected."""
     messages: list[str] = []
@@ -797,8 +832,6 @@ def _raise_for_hard_failures(
             messages.append(f"{report.review_id}: missing bundle asset {url}")
         for url in report.unparseable:
             messages.append(f"{report.review_id}: bundle figure must use pictures/...: {url}")
-    for review_id, error in pdf_failed:
-        messages.append(f"{review_id}: {error}")
     if messages:
         raise BuildFailure("Build completed with hard failures:\n  - " + "\n  - ".join(messages))
 
@@ -812,24 +845,21 @@ def build(
     linkcheck: bool = False,
     matomo_url: str = "",
     matomo_site_id: str = "",
-    pdf: bool = False,
-    pdf_drafts_only: bool = False,
     tei_editorials: bool = True,
     include_drafts: bool = False,
 ) -> int:
     """Run the build and return the number of review pages written.
 
     The flow is parse → consistency-check → render → aux-pages →
-    machine-artefacts → optional-PDF → validation-layer → summary. Each
-    step is a named helper. Drafts are parsed and validated in every run,
-    but are rendered only when ``include_drafts`` is true. Public
-    aggregations and machine-readable outputs always receive published
-    reviews exclusively.
+    machine-artefacts → validation-layer → summary. Each step is a named
+    helper. Drafts are parsed and validated in every run, but are rendered
+    only when ``include_drafts`` is true. Public aggregations and
+    machine-readable outputs always receive published reviews exclusively.
     """
     if not corpus_dir.exists():
         raise FileNotFoundError(
             f"Corpus directory not found: {corpus_dir}. "
-            "Expected issues/{N}/reviews/*.xml in the repo."
+            "Expected sibling i-d-e/ride checkout at ../ride/issues/."
         )
 
     out_root.mkdir(parents=True, exist_ok=True)
@@ -864,13 +894,12 @@ def build(
     # Per-review HTML — render failures append to `failed`.
     if not include_drafts:
         _remove_excluded_draft_outputs(parsed, out_root)
-    _run_render_pass(
+    pdf_linked, pdf_missing = _run_render_pass(
         preview_parsed,
         env,
         site,
         out_root,
         failed,
-        pdf_available=pdf,
     )
 
     # Editorial pages, aggregation pages, static asset tree.
@@ -902,30 +931,26 @@ def build(
                 site=site,
                 env=env,
                 wordcloud_dir=out_root / "static" / "images" / "wordclouds",
-                pdf_available=pdf,
+                pdf_available=False,
             ),
             encoding="utf-8",
         )
         aggregations += 1
 
     # Machine-readable artefacts and legacy-URL redirects.
+    pdf_urls = {
+        review.id: url
+        for path, review in published_parsed
+        if (url := ride_pdf_url(path, ride_root=RIDE_ROOT))
+    }
     sitemap_written = _write_sitemap(published, site, out_root, tei_editorials=tei_editorials)
     feed_written = _write_atom_feed(published, site, out_root)
     rss_written = _write_rss_feed(published, site, out_root)
     rdf_written = _write_rdf_feed(published, site, out_root)
     feed_aliases = _write_legacy_feed_aliases(out_root)
     _write_corpus_dump(published, site, out_root)
-    oai_files = _write_oai_pmh_snapshot(published, site, out_root)
+    oai_files = _write_oai_pmh_snapshot(published, site, out_root, pdf_urls=pdf_urls)
     redirect_count = write_redirects(published, out_root, base_url=site.base_url)
-
-    # Optional PDF pass (Phase 14). Requested PDF failures are collected,
-    # written to build-info.json, and fail the build after the summary.
-    pdf_parsed = (
-        [(path, review) for path, review in preview_parsed if review.is_draft]
-        if pdf_drafts_only
-        else preview_parsed
-    )
-    pdf_count, pdf_failed = _render_pdfs(pdf_parsed, out_root) if pdf else (0, [])
 
     # Validation + linkcheck + aggregated build-info.json (Phase 13).
     validation_report, link_report = _run_validation_layer(
@@ -941,9 +966,8 @@ def build(
         drafts_rendered=draft_count if include_drafts else 0,
         validation_report=validation_report,
         link_report=link_report,
-        pdf_requested=pdf,
-        pdf_rendered=pdf_count,
-        pdf_failed=pdf_failed,
+        pdf_linked=pdf_linked,
+        pdf_missing=pdf_missing,
     )
 
     _print_build_summary(
@@ -959,9 +983,8 @@ def build(
         redirect_count=redirect_count,
         validation_report=validation_report,
         link_report=link_report,
-        pdf=pdf,
-        pdf_count=pdf_count,
-        pdf_failed=pdf_failed,
+        pdf_linked=pdf_linked,
+        pdf_missing=pdf_missing,
         asset_reports=asset_reports,
         wordclouds=len(wordclouds),
         drafts=draft_count if include_drafts else 0,
@@ -971,54 +994,9 @@ def build(
         failed=failed,
         validation_report=validation_report,
         asset_reports=asset_reports,
-        pdf_failed=pdf_failed,
     )
 
     return len(preview_reviews)
-
-
-def _render_pdfs(
-    parsed: list,
-    out_root: Path,
-) -> tuple[int, list[tuple[str, str]]]:
-    """Render every parsed review's HTML to a sibling PDF.
-
-    Returns ``(success_count, failures)`` where ``failures`` is a list
-    of ``(review_id, error_message)`` pairs. The whole pass surfaces
-    cleanly (count = 0) when WeasyPrint or its system libraries
-    cannot be loaded, so a missing GTK install on a developer machine
-    does not block the rest of the build.
-
-    Phase 14 / Welle 11. The HTML is read from disk so the print
-    output reflects exactly what was deployed to the static tree —
-    no separate template, no second render pass.
-    """
-    try:
-        from src.render.pdf import render_review_pdf
-    except (ImportError, OSError) as exc:
-        print(
-            "PDF: WeasyPrint unavailable, skipping. "
-            f"Install instructions: https://doc.courtbouillon.org/weasyprint/  ({exc})",
-            file=sys.stderr,
-        )
-        return 0, []
-
-    count = 0
-    failed: list[tuple[str, str]] = []
-    for path, review in parsed:
-        review_id = review.id or path.stem
-        page_dir = out_root / "issues" / (review.issue or "0") / review_id
-        html_path = page_dir / "index.html"
-        if not html_path.exists():
-            continue  # render pass skipped this review (already in `failed`)
-        pdf_path = page_dir / f"{review_id}.pdf"
-        try:
-            render_review_pdf(html_path, pdf_path)
-            count += 1
-        except Exception as exc:  # noqa: BLE001 — keep building on per-file failure
-            failed.append((review_id, str(exc)))
-            print(f"PDF failed: {review_id}: {exc}", file=sys.stderr)
-    return count, failed
 
 
 def _write_build_info(
@@ -1032,9 +1010,8 @@ def _write_build_info(
     drafts_rendered: int = 0,
     validation_report=None,
     link_report=None,
-    pdf_requested: bool = False,
-    pdf_rendered: int = 0,
-    pdf_failed: tuple[tuple[str, str], ...] | list[tuple[str, str]] = (),
+    pdf_linked: int = 0,
+    pdf_missing: tuple[str, ...] | list[str] = (),
 ) -> None:
     """Write ``site/api/build-info.json`` — N7 aggregated build report.
 
@@ -1086,9 +1063,9 @@ def _write_build_info(
             ],
         },
         "pdf": {
-            "requested": pdf_requested,
-            "rendered": pdf_rendered,
-            "failed": [{"review_id": review_id, "error": error} for review_id, error in pdf_failed],
+            "source": "i-d-e/ride",
+            "linked": pdf_linked,
+            "missing": list(pdf_missing),
         },
         "validation": validation_report.to_dict() if validation_report else None,
         "linkcheck": link_report.to_dict() if link_report else None,
@@ -1100,7 +1077,12 @@ def _write_build_info(
     )
 
 
-def _write_oai_pmh_snapshot(reviews: tuple[Review, ...], site: SiteConfig, out_root: Path) -> int:
+def _write_oai_pmh_snapshot(
+    reviews: tuple[Review, ...],
+    site: SiteConfig,
+    out_root: Path,
+    pdf_urls: Optional[dict[str, str]] = None,
+) -> int:
     """Write the OAI-PMH snapshot under ``site/oai/`` if ``base_url`` is set.
 
     Like the sitemap, OAI-PMH identifiers and ``baseURL`` need an
@@ -1110,7 +1092,13 @@ def _write_oai_pmh_snapshot(reviews: tuple[Review, ...], site: SiteConfig, out_r
     if not site.base_url:
         return 0
     build_date = _build_date(site)
-    return write_oai_pmh(reviews, base_url=site.base_url, out_root=out_root, build_date=build_date)
+    return write_oai_pmh(
+        reviews,
+        base_url=site.base_url,
+        out_root=out_root,
+        build_date=build_date,
+        pdf_urls=pdf_urls,
+    )
 
 
 def _write_corpus_dump(reviews: tuple[Review, ...], site: SiteConfig, out_root: Path) -> None:
@@ -1248,14 +1236,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         "--base-url", default="", help="Deploy URL prefix; empty for relative paths"
     )
     parser.add_argument(
-        "--pdf", action="store_true", help="Render a PDF next to every review's HTML via WeasyPrint"
-    )
-    parser.add_argument(
-        "--pdf-drafts-only",
-        action="store_true",
-        help="With --include-drafts --pdf, render PDFs only for draft reviews.",
-    )
-    parser.add_argument(
         "--include-drafts",
         action="store_true",
         help="Render marked draft preview pages; formal publication outputs still exclude drafts",
@@ -1286,8 +1266,6 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if bool(args.matomo_url) != bool(args.matomo_site_id):
         parser.error("--matomo-url and --matomo-site-id must be set together")
-    if args.pdf_drafts_only and not (args.pdf and args.include_drafts):
-        parser.error("--pdf-drafts-only requires --pdf and --include-drafts")
 
     try:
         written = build(
@@ -1298,8 +1276,6 @@ def main(argv: Optional[list[str]] = None) -> int:
             linkcheck=args.linkcheck,
             matomo_url=args.matomo_url,
             matomo_site_id=args.matomo_site_id,
-            pdf=args.pdf,
-            pdf_drafts_only=args.pdf_drafts_only,
             tei_editorials=args.tei_editorials,
             include_drafts=args.include_drafts,
         )

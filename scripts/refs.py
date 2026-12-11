@@ -27,7 +27,7 @@ from lxml import etree
 from _tei import XML_ID_ATTR, is_tei_element, localname
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT / "issues"
+TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 DANGLING_SAMPLE_LIMIT = 50

@@ -22,7 +22,7 @@ from lxml import etree
 from _tei import is_tei_element, localname
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEI_DIR = REPO_ROOT / "issues"
+TEI_DIR = REPO_ROOT.parent / "ride" / "issues"
 OUT_DIR = REPO_ROOT / "inventory"
 
 TOP_CHILD_SEQUENCES = 20

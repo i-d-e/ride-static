@@ -59,10 +59,10 @@ jobs:
         with:
           path: ride-static
 
-      # Pictures still live in the i-d-e/ride sibling repo. The asset
-      # pipeline reads them via REPO_ROOT.parent / "ride" / "issues" / ...
-      # When pictures move into ride-static, drop this step.
-      - name: Checkout ride pictures (sibling, pictures only)
+      # Master TEI reviews, PDFs, and per-issue pictures live in the sibling repo
+      # i-d-e/ride under issues/issue{NN}/{slug}/. Check it out alongside so
+      # REPO_ROOT.parent / "ride" resolves at build time.
+      - name: Checkout i-d-e/ride master data repo
         uses: actions/checkout@v4
         with:
           repository: i-d-e/ride
@@ -88,9 +88,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Install WeasyPrint system libraries
-        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
 
       - name: Install dependencies
         working-directory: ride-static
@@ -147,7 +144,6 @@ jobs:
           uv run python -m src.build
           --base-url=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           --include-drafts
-          --pdf
 
       - name: Check legacy diagnostics and resolved images
         working-directory: ride-static
@@ -159,8 +155,6 @@ jobs:
           uv run python -m src.build
           --output=draft-site
           --include-drafts
-          --pdf
-          --pdf-drafts-only
 
       - name: Build draft Pagefind index
         working-directory: ride-static
@@ -193,7 +187,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        # The run for 5dc0436 timed out at "syncing_files" after the default
-        # ten minutes while the build itself passed; allow thirty.
-        with:
-          timeout: 1800000

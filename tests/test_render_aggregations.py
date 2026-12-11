@@ -40,8 +40,6 @@ from src.render.aggregations import (
 )
 from src.render.html import SiteConfig, make_env
 
-from tests._shared import REPO_ROOT
-
 
 def _review(
     base: Review,
@@ -311,10 +309,12 @@ def test_render_resources_escher_shows_title_and_credits_not_runon(env):
     the people in a separate credits line without the 'too many' placeholder
     and without role labels, and drop the accessed date entirely (it lives
     in the factsheet citation, not in the index)."""
+    from src._corpus import find_tei
     from src.parser.review import parse_review
 
-    escher = REPO_ROOT / "issues" / "10" / "reviews" / "escher-tei.xml"
-    if not escher.exists():
+    try:
+        escher = find_tei("escher")
+    except FileNotFoundError:
         pytest.skip("corpus not present")
     review = parse_review(escher)
     html = render_resources((review,), _site(), env)

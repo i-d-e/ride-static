@@ -177,6 +177,8 @@ def render_factsheet(
     env: Optional[Environment] = None,
     help_texts: Optional[dict[str, str]] = None,
     pdf_available: bool = True,
+    xml_url: Optional[str] = None,
+    pdf_url: Optional[str] = None,
 ) -> str:
     """Render one Review's Factsheet full page to a complete HTML string.
 
@@ -201,6 +203,8 @@ def render_factsheet(
         question_help=make_question_help(help_texts),
         questionnaire_heading=make_questionnaire_heading(review),
         pdf_available=pdf_available,
+        xml_url=xml_url,
+        pdf_url=pdf_url,
         page_title=f"{review.title} — Factsheet" if review.title else "Factsheet",
         page_url=(
             review_url(review, site.base_url) + "factsheet/"

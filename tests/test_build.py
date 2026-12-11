@@ -125,7 +125,6 @@ def test_historical_asset_warnings_do_not_fail_build() -> None:
         failed=[],
         validation_report=None,
         asset_reports=[report],
-        pdf_failed=[],
     )
 
 
@@ -143,11 +142,10 @@ def test_bundle_asset_error_fails_with_actionable_message() -> None:
             failed=[],
             validation_report=None,
             asset_reports=[report],
-            pdf_failed=[],
         )
 
 
-def test_validation_and_pdf_errors_fail_after_report_is_collected() -> None:
+def test_validation_errors_fail_after_report_is_collected() -> None:
     validation = ValidationReport(
         files_checked=1,
         files_with_errors=1,
@@ -167,9 +165,7 @@ def test_validation_and_pdf_errors_fail_after_report_is_collected() -> None:
             failed=[],
             validation_report=validation,
             asset_reports=[],
-            pdf_failed=[("draft.example", "renderer failed")],
         )
 
     message = str(exc_info.value)
     assert "issues/19/reviews/example/review.xml:7" in message
-    assert "draft.example: renderer failed" in message

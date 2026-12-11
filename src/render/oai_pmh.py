@@ -113,13 +113,20 @@ def _header(review: Review, p: str = "") -> str:
     )
 
 
-def _record(review: Review, prefix: str, page_url: str, stamp: str, p: str = "") -> str:
+def _record(
+    review: Review,
+    prefix: str,
+    page_url: str,
+    stamp: str,
+    p: str = "",
+    pdf_url: Optional[str] = None,
+) -> str:
     return NL.join(
         [
             f"    <{p}record>",
             _header(review, p),
             f"      <{p}metadata>",
-            metadata(prefix, review, page_url, stamp),
+            metadata(prefix, review, page_url, stamp, pdf_url=pdf_url),
             f"      </{p}metadata>",
             f"    </{p}record>",
         ]
@@ -154,11 +161,16 @@ def build_list(
     site_base: str,
     response_date: str = "",
     stamp: str = "",
+    pdf_urls: Optional[dict[str, str]] = None,
 ) -> str:
     if verb == "ListIdentifiers":
         items = [_header(r) for r in reviews]
     else:
-        items = [_record(r, prefix, review_url(r, site_base), stamp) for r in reviews]
+        urls = pdf_urls or {}
+        items = [
+            _record(r, prefix, review_url(r, site_base), stamp, pdf_url=urls.get(r.id))
+            for r in reviews
+        ]
     return _wrap(
         oai_base,
         response_date,
@@ -174,8 +186,9 @@ def build_get_record(
     site_base: str,
     response_date: str = "",
     stamp: str = "",
+    pdf_url: Optional[str] = None,
 ) -> str:
-    record = _record(review, prefix, review_url(review, site_base), stamp)
+    record = _record(review, prefix, review_url(review, site_base), stamp, pdf_url=pdf_url)
     return _wrap(
         oai_base,
         response_date,
@@ -185,17 +198,25 @@ def build_get_record(
 
 
 def build_static_repository(
-    reviews: Sequence[Review], oai_base: str, site_base: str, stamp: str = ""
+    reviews: Sequence[Review],
+    oai_base: str,
+    site_base: str,
+    stamp: str = "",
+    pdf_urls: Optional[dict[str, str]] = None,
 ) -> str:
     """One file in the OAI Static Repository format (Identify, formats, records).
 
     The specification asks for a MIME type GitHub Pages cannot set; a gateway
     that reads this file is one of the router options, not part of the build.
     """
+    urls = pdf_urls or {}
     blocks: list[str] = []
     for prefix in PREFIXES:
         blocks.append(f'  <sr:ListRecords metadataPrefix="{prefix}">')
-        blocks += [_record(r, prefix, review_url(r, site_base), stamp, "oai:") for r in reviews]
+        blocks += [
+            _record(r, prefix, review_url(r, site_base), stamp, "oai:", pdf_url=urls.get(r.id))
+            for r in reviews
+        ]
         blocks.append("  </sr:ListRecords>")
     return NL.join(
         [
@@ -231,6 +252,7 @@ def write_oai_pmh(
     out_root: Path,
     build_date: Optional[str] = None,
     oai_base_url: Optional[str] = None,
+    pdf_urls: Optional[dict[str, str]] = None,
 ) -> int:
     """Write the snapshot under ``out_root/oai/``; return the number of files.
 
@@ -243,11 +265,14 @@ def write_oai_pmh(
     date = build_date or ""
     stamp = "".join(ch for ch in date[:19] if ch.isdigit()) or "00000000000000"
     reviews = [r for r in reviews if r.id]
+    urls = pdf_urls or {}
     files: dict[str, str] = {
         "identify.xml": build_identify(oai_base, date),
         "list-metadata-formats.xml": build_list_metadata_formats(oai_base, date),
         "list-sets.xml": build_list_sets(oai_base, date),
-        "static-repository.xml": build_static_repository(reviews, oai_base, base_url, stamp),
+        "static-repository.xml": build_static_repository(
+            reviews, oai_base, base_url, stamp, pdf_urls=urls
+        ),
         "routes.json": json.dumps(routes(reviews), indent=2, ensure_ascii=False) + NL,
     }
     for prefix in PREFIXES:
@@ -256,11 +281,11 @@ def write_oai_pmh(
             ("ListRecords", "list-records"),
         ):
             files[f"{prefix}/{name}.xml"] = build_list(
-                verb, reviews, prefix, oai_base, base_url, date, stamp
+                verb, reviews, prefix, oai_base, base_url, date, stamp, pdf_urls=urls
             )
         for r in reviews:
             files[f"{prefix}/records/{r.id}.xml"] = build_get_record(
-                r, prefix, oai_base, base_url, date, stamp
+                r, prefix, oai_base, base_url, date, stamp, pdf_url=urls.get(r.id)
             )
     # Earlier oai_dc paths stay valid.
     files["list-identifiers.xml"] = files["oai_dc/list-identifiers.xml"]

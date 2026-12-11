@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
         ("benjamin-digital", "benjamin-digital"),
         ("oxygen-framework", "oxygen-framework"),
         ("anemoskala", "anemoskala"),
-        ("patrick-confessio", "confessio"),
+        ("confessio", "confessio"),
     ],
 )
 def test_legacy_image_paths_resolve_real_corpus(tmp_path: Path, slug: str, directory: str) -> None:
