@@ -1,215 +1,117 @@
 # ride-static
 
-Static-site generator for [ride.i-d-e.de](https://ride.i-d-e.de) — *RIDE. A review journal for digital editions and resources*, published by the Institut für Dokumentologie und Editorik (IDE).
+Static-site generator for [ride.i-d-e.de](https://ride.i-d-e.de), the review journal *RIDE. A review journal for digital editions and resources* published by the Institut für Dokumentologie und Editorik (IDE).
 
-The pipeline reads published TEI XML reviews, PDFs, and per-issue pictures directly from the master data repository [i-d-e/ride](https://github.com/i-d-e/ride) (`../ride/issues/issue{NN}/{slug}/`, overridable via `RIDE_ROOT`), editorial pages as TEI under `pages/` (with a Markdown fallback under `content/`), and one `metadata.yaml` per issue. A single GitHub Actions workflow produces a complete `site/` tree with per-review HTML and factsheets linking directly to the master TEI XML and PDF files in `i-d-e/ride`, aggregation pages, a Pagefind index, OAI-PMH and JSON-LD interfaces, a sitemap, three syndication feeds (Atom, RSS 2.0, RSS 1.0/RDF), and a redirect layer that keeps the old WordPress URLs and feed paths working. The output is fully static; no runtime server, no database, no per-request work beyond serving files and the client-side search.
+The generator is written in Python with Jinja templates and builds a fully static website with no database or server runtime. Published review data stays in its own repository without duplication:
 
-It replaces the previous eXist-based dynamic site. Written in Python with Jinja templates. Every script and parser module ships with pytest coverage; integration tests drive off the real TEI corpus in `../ride/issues/` (Real-Corpus-Drive).
+- [i-d-e/ride](https://github.com/i-d-e/ride) holds the master data for every published review (`issues/issue{NN}/{slug}/` with TEI XML, PDF, and `pictures/`).
+- `ride-static` holds the parser, HTML templates, CSS, editorial TEI pages (`pages/`), schema (`schema/`), automated tests, and the GitHub Actions deployment workflow.
+- `i-d-e/ride-editors` (private) holds confidential pre-publication drafts before release.
 
-## Workflow overview
+The build produces review pages, factsheets, issue overviews, tag and reviewer indices, a reviewed-resources table, interactive data charts and exploration views, a client-side Pagefind search index, Atom/RSS/RDF feeds, JSON-LD, an OAI-PMH snapshot, a sitemap, and redirects for legacy WordPress URLs. Published TEI XML and PDF download links point directly to `i-d-e/ride`, while figures are copied into `site/` during the build so embedded images load from the journal domain.
 
-```
-                ┌────────────────────────────────────┐
-   inputs       │  ../ride/issues/issue{NN}/{slug}/  │   (master TEI, PDF, pictures/)
-                │  issues/{N}/metadata.yaml          │   (fallback issue metadata)
-                │  issues/{N}/reviews/{slug}/        │   (optional local draft bundles)
-                │  schema/{ride.odd, ride.rng}       │   (validation contract)
-                │  pages/*.xml  (ride-pages.rng)     │   (editorial pages as TEI)
-                │  content/*.md, content/home/*.md   │   (Markdown fallback, home widgets)
-                │  config/navigation.yaml            │   (navigation structure)
-                └─────────────────┬──────────────────┘
-                                  │
-                ┌─────────────────▼──────────────────┐
-   scripts/     │  Discovery (inventory, structure,  │   one-off introspection
-                │  sections, ids, refs, taxonomy,    │   → inventory/*.json
-                │  odd_extract, p5_fetch,            │   → knowledge/data.md
-                │  cross_reference, render_*)        │     knowledge/schema.md
-                └─────────────────┬──────────────────┘
-                                  │
-                ┌─────────────────▼──────────────────┐
-   src/         │  parser/    TEI → Review domain    │   immutable dataclasses
-                │  render/    Review → HTML/JSON/XML │   TEI/PDF linked to i-d-e/ride
-                │  build.py   end-to-end CLI         │
-                │  validate.py  RelaxNG pre-build    │
-                └─────────────────┬──────────────────┘
-                                  │
-                ┌─────────────────▼──────────────────┐
-   outputs      │  site/                             │   uploaded to GitHub Pages
-                │   ├─ issues/{N}/{id}/{index.html,  │     by .github/workflows/build.yml
-                │   │       factsheet/, figures/}    │
-                │   ├─ tags/, reviewers/, resources/ │
-                │   ├─ api/{corpus,build-info}.json  │
-                │   ├─ oai/, sitemap.xml             │
-                │   ├─ pagefind/                     │   Pagefind client-side search
-                │   └─ static/{css, js, images}      │
-                └────────────────────────────────────┘
+## How the pieces fit together
+
+```text
+  inputs
+    ../ride/issues/issue{NN}/{slug}/   master TEI XML, PDF, pictures/
+    issues/{N}/metadata.yaml           fallback per-issue metadata
+    pages/*.xml                        editorial pages in TEI (ride-pages.rng)
+    content/strings.yaml               editable UI labels
+    config/navigation.yaml             global menu structure
+    schema/{ride.odd, ride.rng}        review validation contract
+                      │
+                      ▼
+  ride-static (Python + Jinja)
+    src/parser/        TEI XML → immutable domain model
+    src/render/        domain model → HTML, feeds, OAI-PMH, JSON-LD, redirects
+    src/validate.py    Relax NG + ODD Schematron validation
+    src/build.py       end-to-end build CLI
+                      │
+                      ▼
+  outputs (site/ on GitHub Pages)
+    issues/{N}/{id}/                   review HTML, factsheet/, figures/
+    issues/, tags/, reviewers/, resources/, data/
+    feed/, oai/, sitemap.xml, api/{corpus,build-info}.json
+    pagefind/                          client-side search index
+    static/{css, js, images}
 ```
 
 ## Editorial workflow
 
-New reviews may enter the repository as self-contained review folders. Each folder contains the TEI source as `review.xml` and its associated pictures. The code calls this folder a review bundle. The legacy flat-file and sibling-picture layout remains supported for the existing corpus.
+### Publish a review or a new issue
 
-### Add a self-contained review folder
+1. Add the review folder to [i-d-e/ride](https://github.com/i-d-e/ride) under `issues/issue{NN}/{slug}/` containing `{slug}-tei.xml`, `{slug}.pdf`, and `pictures/`.
+2. For a new issue, add a `metadata.yaml` file in `issues/issue{NN}/metadata.yaml` (in `i-d-e/ride`, or as fallback in `ride-static/issues/{N}/metadata.yaml`):
 
-1. Add one folder under the target issue:
-
-   ```text
-   issues/19/reviews/teicrafter/
-   ├── review.xml
-   └── pictures/
-       └── picture-1.svg
-   ```
-
-2. Use relative figure URLs in the TEI, for example `<graphic url="pictures/picture-1.svg"/>`. Add a concise `<figDesc>` after each content-bearing graphic. The build copies each file to the review's stable `figures/` output path and uses `figDesc` as its alternative text.
-3. Keep a working review in draft state with `<revisionDesc status="draft">`. A draft may omit its DOI and must use a unique provisional `xml:id` in the form `draft.{lowercase-slug}`. Render it locally with `uv run python -m src.build --include-drafts`. The resulting page and factsheet carry a draft notice and `noindex`; the review remains absent from issue pages, feeds, sitemap, OAI-PMH, corpus data, bibliography exports, navigation, redirects, and the Pagefind index. After explicit approval and a commit, GitHub Pages exposes the same marked preview at its stable review URL.
-4. Before publication, assign the registered review DOI, align `TEI/@xml:id` with that DOI, and remove the draft status or set it to `published`. The directory number and `<biblScope unit="issue" @n>` must agree.
-5. Run `uv run python -m pytest tests/test_validate.py` and `uv run python -m src.build --include-drafts` for the complete local preview. The build discovers the TEI, validates new review folders strictly, copies the pictures, generates the deterministic wordcloud, and writes the review page, factsheet, XML download, and derived outputs. Commit and push only after explicit approval. The Pages build renders committed drafts as marked previews while every formal publication output continues to use published reviews exclusively.
-
-A committed draft is public in both the Git repository and the GitHub Pages preview. Use the private companion repository for confidential review material; the draft flag controls formal publication outputs and does not provide access control.
-
-### Try the complete review workflow
-
-The repository includes three self-contained draft review folders under `issues/19/reviews/`. They provide public, explicitly marked workflow examples without changing a published review. The `teicrafter-pilot` folder is the primary walkthrough; the two other self-audits exercise the same path with different source material:
-
-- [teiCrafter self-audit](https://i-d-e.github.io/ride-static/issues/19/draft.teicrafter-pilot/)
-- [SZD OCR/HTR self-audit](https://i-d-e.github.io/ride-static/issues/19/draft.szd-htr-self-audit/)
-- [ZBZ-OCR-TEI self-audit](https://i-d-e.github.io/ride-static/issues/19/draft.zbz-ocr-tei-self-audit/)
-
-1. Prepare the locked environment and run the review validation.
-
-   ```sh
-   uv sync --locked
-   uv run python -m pytest tests/test_validate.py
-   ```
-
-2. Build a preview that includes drafts, add the Pagefind search index, and serve the generated directory from its root. The Pagefind command requires Node.js.
-
-   ```sh
-   uv run python -m src.build --output review-preview --include-drafts
-   npx -y pagefind@1.5.2 --site review-preview --force-language mul
-   uv run python -m http.server 8000 -d review-preview
-   ```
-
-3. Open `http://localhost:8000/drafts/`. Each draft entry exposes the same output set as its review page through one navigation row. The row contains Review, Factsheet, TEI XML and the PDF status.
-
-4. Compare the generated output with the published issue 19 reference.
-
-   [Review](https://i-d-e.github.io/ride-static/issues/19/ride.19.1/) |
-   [Factsheet](https://i-d-e.github.io/ride-static/issues/19/ride.19.1/factsheet/) |
-   [TEI XML](https://raw.githubusercontent.com/i-d-e/ride/master/issues/issue19/tei-publisher/tei-publisher-tei.xml) |
-   [PDF](https://raw.githubusercontent.com/i-d-e/ride/master/issues/issue19/tei-publisher/tei-publisher.pdf)
-
-The GitHub Actions run publishes committed, approved examples as `noindex` GitHub Pages previews and also uploads the complete `draft-review-preview` artifact. After downloading and extracting that artifact, serve its extracted root with `python -m http.server`; opening nested HTML files directly from the filesystem does not provide the site-root URL semantics used by the generated pages. The artifact is retained for seven days and remains useful for a bounded review round.
-
-### Published review layout (`i-d-e/ride`)
-
-Published reviews live in the sibling [i-d-e/ride](https://github.com/i-d-e/ride) repository at `issues/issue{NN}/{slug}/{slug}-tei.xml`, alongside their `{slug}.pdf` and `pictures/`. Their TEI XML and PDF download links point directly to `i-d-e/ride`; figures are copied into `site/` during the build. Wordcloud thumbnails remain under `static/images/wordclouds/{review_id}.png` until moved to `i-d-e/ride`, and `uv run python scripts/wordclouds.py --review <slug>` regenerates them. Relax NG drift in historical reviews stays warning-only; the same findings are hard build failures in new local draft bundles.
-
-### Add a new issue
-
-1. Create `issues/{N}/metadata.yaml`:
    ```yaml
    issue: '23'
    title: 'Issue 23: Scholarly Editions'
    doi: 10.18716/ride.a.23
    status: regular              # or "rolling" for open volumes
    publication_date: 2026-09
-   description: |
-     Free-text intro shown above the contribution list.
    editors:
      - name: Ulrike Henny-Krahmer
        affiliation: Universität Rostock
        orcid: https://orcid.org/0000-0003-2852-065X
      - name: Finnja Borchardt
        role: assistant
-   contribution_order:           # optional — fixes ordering on the issue page
-     - ride.a.23.1
-     - ride.a.23.7
    ```
-   Only `issue:` is required. Schema (`src/render/issues_config.py`): `title`, `doi`, `status` (`regular`/`rolling`), `publication_date`, `description`, `editors[]`, `contribution_order[]`. Typos in field names break the build (no silent fail).
-2. Add the first reviews to `issues/issue{NN}/{slug}/` in `i-d-e/ride` (TEI XML, PDF, and `pictures/`).
-3. The home page and issue-overview pages pick the new issue up on the next build; no further wiring needed.
 
-### Preview before publication
+   Only `issue` is required. Optional keys are `title`, `doi`, `status`, `publication_date`, `description`, `editors`, and `contribution_order`. Unknown keys fail the build so typos are caught early.
+3. On the next build (triggered manually or via `repository_dispatch` from `i-d-e/ride`), the home page, issue list, reviewer list, tags, feeds, sitemap, search index, and OAI-PMH snapshot update automatically.
 
-The workflow distinguishes public workflow examples from confidential editorial drafts. For unpublished reviews that editors and authors need to check privately before release, keep the draft files in the private `i-d-e/ride-editors` repository and deploy the `--include-drafts` build to a password-protected preview host (for example a protected directory on the IDE server or a preview subdomain behind Cloudflare Access — open decision in Issue #5). Once approved, move the review folder into the public `i-d-e/ride` repository to publish it automatically.
+Wordcloud thumbnails currently live under `static/images/wordclouds/{review_id}.png` until moved into `i-d-e/ride`. Regenerate one locally with `uv run python scripts/wordclouds.py --review <slug>`.
 
-For local review on your own machine, run
+### Preview unpublished reviews privately
 
-```sh
-uv run python -m src.build --include-drafts
-uv run python -m http.server -d site
-```
+Confidential reviews must stay in the private `i-d-e/ride-editors` repository so unfinished TEI files are not visible on public GitHub. A draft review uses `<revisionDesc status="draft">` and a provisional `xml:id` in the form `draft.{lowercase-slug}` (DOI may be omitted).
 
-and open `http://localhost:8000/drafts/` or `http://localhost:8000/issues/{N}/{draft-id}/`. Explicitly approved public examples committed under `issues/{N}/reviews/` in `ride-static` appear on GitHub Pages with a draft notice and `noindex`, while remaining excluded from all formal publication outputs.
+- **Local preview:** Run `uv run python -m src.build --include-drafts` followed by `uv run python -m http.server -d site` and open `http://localhost:8000/drafts/` or `http://localhost:8000/issues/{N}/{draft-id}/`.
+- **Shared non-public preview (open in Issue #5):** Because GitHub Pages has no password protection below GitHub Enterprise, the intended setup for author and editor review is to run the `--include-drafts` build from the private `i-d-e/ride-editors` repository and deploy it to a password-protected preview host (such as a protected directory on the IDE server or a preview subdomain behind Cloudflare Access). Once approved, moving the review folder into the public `i-d-e/ride` repository publishes it automatically.
 
-### Edit an editorial page (Editorial, Imprint, Criteria, …)
+Draft pages carry a visible draft notice and `noindex, nofollow`, and they stay excluded from issue pages, navigation, search, feeds, sitemap, OAI-PMH, corpus exports, and redirects.
 
-Editorial pages, everything outside the reviews and factsheets, are TEI. Each lives at `pages/{slug}.xml`, or at `pages/{section}/{slug}.xml` to carry a navigation section in its URL. They validate against the page profile `schema/ride-pages.rng`, a deliberately small grammar with a reduced `teiHeader` and a body of `div`/`head`/`p`/`list`/`table`/`eg` blocks plus `ref`/`persName`/`email`/`hi`/`code`/`lb` inline. The build parses each file into the `Page` model (`src/parser/page.py` → `src/model/page.py`) and renders it through `src/render/page.py` into the shared single-column `editorial.html` template. The deployed build renders these with precedence over the legacy Markdown.
+### Edit editorial pages, labels, and navigation
 
-The URL mirrors the file location (URL scheme v2). A file directly under `pages/` keeps a flat URL (`pages/criteria.xml` → `/criteria/`); a file in a section folder takes that prefix (`pages/about/team.xml` → `/about/team/`), matching its navigation section. See `docs/url-scheme.md`.
+- **Editorial pages (About, Team, Imprint, Criteria, Guidelines):** Stored as TEI XML under `pages/` and validated against `schema/ride-pages.rng`. File paths mirror URLs (`pages/about/team.xml` becomes `/about/team/`). Data-driven pages (`data/charts`, `data/questionnaires`) and home-page widgets stay Markdown under `content/`.
+- **Navigation and UI labels:** Global menus live in `config/navigation.yaml`, and interface labels can be overridden in `content/strings.yaml`. Both files are validated during the build.
+- **HTML and CSS rendering:** Article and factsheet HTML live in compact Jinja templates (`templates/html/review.html`, `templates/html/factsheet.html`, `templates/html/partials/render.html`) styled by `static/css/ride.css`. Every change is checked automatically by the test suite across all issues. For structurally new TEI elements, see `docs/extending.md`.
 
-1. Edit the body of `pages/{slug}.xml` (or `pages/{section}/{slug}.xml`). Stay within the elements `ride-pages.rng` allows, or `tests/test_pages_schema.py` fails.
-2. **Add a new page:** drop a new file under `pages/` that validates against the profile. Put it in a section folder (`pages/about/{newslug}.xml` → `/about/{newslug}/`) or at the top level for a flat `/{newslug}/`; `discover_pages()` finds it automatically. Add an entry to `config/navigation.yaml`, and `tests/test_render_navigation.py` checks that every menu URL resolves to a built page.
-3. A few generator-native pages stay Markdown under `content/`: the About overview and the data charts/questionnaire pages (these are data-driven, not prose). For any slug no TEI page covers, `content/{slug}.md` renders as fallback. Pass `--no-tei-editorials` to build the Markdown set instead.
-4. Home-page widgets live in `content/home/*.md` (frontmatter pattern). Global navigation is `config/navigation.yaml`; the loader validates every entry, so a typo breaks the build.
+### Public workflow examples
 
-### Adjust TEI-to-HTML rendering
+Three explicitly approved, AI-assisted self-audits remain under `issues/19/reviews/` as public draft-workflow examples ([`/drafts/`](https://i-d-e.github.io/ride-static/drafts/)). They are marked `noindex`, excluded from all formal publication outputs, and serve only to demonstrate the bundle preview mechanism.
 
-Presentation changes edit `templates/html/partials/render.html` and `static/css/ride.css`. For new TEI elements or new domain shapes, see `docs/extending.md` (parser, dataclass, template, CSS, and test).
+## Local setup and build
 
-## Build workflow
-
-### Locally
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), git, and Node.js (optional, for the Pagefind search index and JS tests). Clone [i-d-e/ride](https://github.com/i-d-e/ride) alongside this repository (`../ride`), or point `RIDE_ROOT` to your local clone.
 
 ```sh
 uv sync --locked
 uv run ruff check .
-uv run python -m pytest tests/                       # full suite, run from repo root
-uv run python -m src.build                           # full build → site/
-uv run python -m http.server -d site                 # local preview at http://localhost:8000
+uv run python -m pytest tests/
+node --test tests/pagefind.test.cjs tests/oai-router.test.mjs tests/legacy-query.test.mjs
+uv run python -m src.build
+npx -y pagefind@1.5.2 --site site --force-language mul
+uv run python -m http.server 8000 -d site
 ```
 
-`--include-drafts`, `--linkcheck`, `--base-url` and the remaining build flags are documented in `knowledge/pipeline.md`.
+`src.build` parses the corpus, checks folder/ID/DOI consistency, renders `site/`, runs Relax NG and the selected ODD Schematron rules, and writes `site/api/build-info.json`. CI also runs `uv run python scripts/check_legacy.py` to detect new validation warnings or missing figures. `schema/ride.odd` is the editable schema source; `schema/ride.rng` is compiled from it (see `CONTRIBUTING.md`).
 
-`uv run python -m src.build` reads the published reviews from `../ride/issues/` (`RIDE_ROOT` override), renders the static HTML and machine-readable outputs, and runs Relax NG plus the selected ODD Schematron rules. Missing schemas abort validation; strict bundle findings and parse/render errors fail the build, while historical validation drift remains warning-only. CI also runs `uv run python scripts/check_legacy.py` to guard against new warnings or unresolved figures.
+## Automated deployment
 
-`schema/ride.odd` is the editable review schema source; `schema/ride.rng` is generated from it. Compilation commands are documented in `CONTRIBUTING.md`, and CI rejects any ODD/RNG drift.
+`.github/workflows/build.yml` runs on pushes to `main`, manual `workflow_dispatch`, and `repository_dispatch` events from `i-d-e/ride` (`corpus-updated`) or `i-d-e/ride-editors` (`editors-updated`). Sender workflow templates live in `docs/upstream-workflows/`.
 
-Each run writes `site/api/build-info.json` with source commit, build time, `i-d-e/ride` checkout revision, validation findings, asset report, linked PDF count, and licence.
-
-### Discovery scripts
-
-Stage-0/1 introspection lives in `scripts/`. Each script exposes `run(...)` for testing plus a `main()` that writes JSON to `inventory/` (gitignored) or Markdown to `knowledge/`. Full list and outputs: see `CLAUDE.md`. They run as part of CI but are not required for the build itself.
-
-## Deploy workflow
-
-Single workflow at `.github/workflows/build.yml`. Triggers on push to `main`, on manual `workflow_dispatch`, and on a `repository_dispatch` from `i-d-e/ride` (`corpus-updated`) or `i-d-e/ride-editors` (`editors-updated`). Copy-ready sender workflows live in `docs/upstream-workflows/`.
-
-The workflow checks out `ride-static`, the master data repository `i-d-e/ride`, and the pinned TEI Stylesheets for schema verification. It installs the locked `uv` environment, verifies ODD/RNG synchronization, runs Ruff, pytest, Node tests, and discovery scripts, builds the public site (linking published TEI XML and PDF downloads directly to `i-d-e/ride` and copying figures into `site/`), builds the Pagefind search index, uploads a downloadable `draft-review-preview` artifact, and deploys `site/` to GitHub Pages.
+The workflow checks out `ride-static`, `i-d-e/ride`, and the pinned TEI Stylesheets, verifies ODD/RNG synchronization, runs Ruff, pytest, Node tests, and the corpus discovery scripts, builds `site/` and the Pagefind index, uploads a downloadable `draft-review-preview` artifact, and deploys `site/` to GitHub Pages.
 
 ## Further reading
 
-- `CONTRIBUTING.md` — setup, hard rules, conventions, and the pointer table to internal docs.
-- `CLAUDE.md` — repository layout, script outputs, project conventions.
-- `docs/extending.md` — adding a TEI element or render variant.
-- `docs/url-scheme.md` — versioned URL contract.
-- `knowledge/` — Obsidian-style vault with its own index (`knowledge/INDEX.md`): corpus reference (`data.md`, `schema.md`), design intent (`architecture.md`, `pipeline.md`, `workflow.md`), product specification (`specification.md`, `interface.md`), parity check (`parity.md`), and OAI-PMH (`oai-pmh-statisch.md`). Cross-references use `[[wikilink]]` notation.
-- `knowledge/journal.md` — session-by-session decisions and current entry point.
-
-Per-directory READMEs describe their own folder:
-
-- `scripts/README.md` — Stage 0/1 discovery scripts and their JSON/Markdown outputs.
-- `src/README.md` — parser, model, render, and build modules with the data flow.
-- `config/README.md` — `navigation.yaml` and legacy baseline/URL tables.
-- `static/README.md` — CSS, JS modules, and image assets.
-
-## Status
-
-The generator builds and deploys the current RIDE corpus. The latest verified state, outstanding work, and next working entry point are recorded in the [project journal](knowledge/journal.md).
-
-The [knowledge index](knowledge/INDEX.md) provides access to the architecture, specification, interface design, and data documentation. Build, publication, draft preview, and staging behaviour are documented in the [pipeline](knowledge/pipeline.md).
+- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, project conventions, schema compilation, and wordcloud regeneration.
+- [CLAUDE.md](CLAUDE.md): repository layout, script register, and agent working rules.
+- [docs/extending.md](docs/extending.md) and [docs/url-scheme.md](docs/url-scheme.md): extending TEI rendering and the versioned URL contract.
+- [knowledge/INDEX.md](knowledge/INDEX.md): project knowledge base (`architecture`, `pipeline`, `specification`, `interface`, `workflow`, `parity`, `oai-pmh-statisch`, generated `data` and `schema`) and [knowledge/journal.md](knowledge/journal.md).
+- Per-directory READMEs: `src/README.md`, `scripts/README.md`, `config/README.md`, `static/README.md`.
 
 ## Licence
 
-Pipeline code, generated HTML output, and copied review images carry separate licences. Each is documented next to the artefact it covers; see `CONTRIBUTING.md` for the overview.
+Pipeline code, generated HTML output, and review images carry separate licences. See `CONTRIBUTING.md` for details.
