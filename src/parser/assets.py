@@ -126,7 +126,7 @@ def rewrite_figure_assets(
         src_url = fig.graphic_url
         if not src_url:
             continue
-        src_path = _bundle_asset_path(src_url, source_path) if bundle else None
+        src_path = _relative_asset_path(src_url, source_path)
         filename = PurePosixPath(src_url).name
         if src_path is None:
             if bundle:
@@ -208,19 +208,19 @@ def _checkout_entry(directory: Path, filename: str) -> Optional[Path]:
     return directory / folded[0] if len(folded) == 1 else None
 
 
-def _bundle_asset_path(url: str, source_path: Optional[Path]) -> Optional[Path]:
-    """Resolve a safe ``pictures/...`` URL beside a bundle ``review.xml``."""
-    if source_path is None or source_path.name != "review.xml":
+def _relative_asset_path(url: str, source_path: Optional[Path]) -> Optional[Path]:
+    """Resolve a safe relative ``pictures/...`` URL beside a TEI review file."""
+    if source_path is None:
         return None
     relative = PurePosixPath(url)
     if relative.is_absolute() or not relative.parts or relative.parts[0] != "pictures":
         return None
     if ".." in relative.parts:
         return None
-    bundle_root = source_path.parent.resolve()
+    review_dir = source_path.parent.resolve()
     candidate = source_path.parent.joinpath(*relative.parts).resolve()
     try:
-        candidate.relative_to(bundle_root)
+        candidate.relative_to(review_dir)
     except ValueError:
         return None
     return candidate

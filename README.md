@@ -2,6 +2,8 @@
 
 Static-site generator for [ride.i-d-e.de](https://ride.i-d-e.de), the review journal *RIDE. A review journal for digital editions and resources* published by the Institut für Dokumentologie und Editorik (IDE).
 
+Für die Redaktion gibt es einen deutschsprachigen Schritt-für-Schritt-Begleittext im Fließtext: [docs/redaktionsleitfaden.md](docs/redaktionsleitfaden.md).
+
 The generator is written in Python with Jinja templates and builds a fully static website with no database or server runtime. Published review data stays in its own repository without duplication:
 
 - [i-d-e/ride](https://github.com/i-d-e/ride) holds the master data for every published review (`issues/issue{NN}/{slug}/` with TEI XML, PDF, and `pictures/`).
@@ -106,6 +108,7 @@ The workflow checks out `ride-static`, `i-d-e/ride`, and the pinned TEI Styleshe
 
 ## Further reading
 
+- [docs/redaktionsleitfaden.md](docs/redaktionsleitfaden.md): German narrative walkthrough of the editorial workflow (publishing a new issue, private previews, editing pages and layout).
 - [CONTRIBUTING.md](CONTRIBUTING.md): local setup, project conventions, schema compilation, and wordcloud regeneration.
 - [CLAUDE.md](CLAUDE.md): repository layout, script register, and agent working rules.
 - [docs/extending.md](docs/extending.md) and [docs/url-scheme.md](docs/url-scheme.md): extending TEI rendering and the versioned URL contract.

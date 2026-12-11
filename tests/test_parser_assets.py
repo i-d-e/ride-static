@@ -307,3 +307,26 @@ def test_smoke_real_corpus_asset_report_consistent(tmp_path, corpus_reviews) -> 
             if fig.graphic_url and fig.graphic_url.startswith("/issues/"):
                 assert fig.graphic_url.startswith(f"/issues/{review.issue}/{review.id}/figures/")
     assert bucket_total == total_with_url, (bucket_total, total_with_url)
+
+
+@pytestmark_corpus
+def test_relative_pictures_url_resolves_beside_published_tei(tmp_path) -> None:
+    """Future i-d-e/ride reviews may reference ``pictures/...`` relatively instead of wp-content."""
+    review_dir = tmp_path / "ride" / "issues" / "issue24" / "sample"
+    pictures = review_dir / "pictures"
+    pictures.mkdir(parents=True)
+    tei_path = review_dir / "sample-tei.xml"
+    tei_path.write_text("<TEI/>", encoding="utf-8")
+    (pictures / "picture-1.png").write_bytes(b"png-bytes")
+
+    review = parse_review(find_tei("nietzschesource"))
+    fig0 = dataclasses.replace(review.figures[0], graphic_url="pictures/picture-1.png")
+    patched = dataclasses.replace(review, id="ride.24.1", issue="24", figures=(fig0,))
+
+    site_root = tmp_path / "site"
+    _, report = rewrite_figure_assets(
+        patched, tmp_path / "ride", site_root, copy=True, source_path=tei_path
+    )
+    assert not report.missing
+    assert not report.unparseable
+    assert (site_root / "issues" / "24" / "ride.24.1" / "figures" / "picture-1.png").is_file()
