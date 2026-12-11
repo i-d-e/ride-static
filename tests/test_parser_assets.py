@@ -312,6 +312,8 @@ def test_smoke_real_corpus_asset_report_consistent(tmp_path, corpus_reviews) -> 
 @pytestmark_corpus
 def test_relative_pictures_url_resolves_beside_published_tei(tmp_path) -> None:
     """Future i-d-e/ride reviews may reference ``pictures/...`` relatively instead of wp-content."""
+    import dataclasses
+
     review_dir = tmp_path / "ride" / "issues" / "issue24" / "sample"
     pictures = review_dir / "pictures"
     pictures.mkdir(parents=True)

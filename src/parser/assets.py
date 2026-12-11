@@ -226,6 +226,9 @@ def _relative_asset_path(url: str, source_path: Optional[Path]) -> Optional[Path
     return candidate
 
 
+_bundle_asset_path = _relative_asset_path
+
+
 def _parse_url(url: str) -> Optional[tuple[str, str, str]]:
     m = _URL_PATTERN.search(url)
     if m is None:
