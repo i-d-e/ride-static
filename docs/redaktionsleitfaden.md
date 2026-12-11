@@ -14,15 +14,44 @@ In `i-d-e/ride-editors` (privat) bleiben unveröffentlichte Entwürfe so lange u
 
 ## Eine neue Ausgabe mit fünf Rezensionen veröffentlichen
 
-Angenommen, eine neue Ausgabe 24 mit fünf fertigen Rezensionen soll vorbereitet und anschließend veröffentlicht werden.
+Angenommen, eine neue Ausgabe 24 mit fünf Rezensionen soll vorbereitet, intern geprüft und anschließend veröffentlicht werden.
 
-Im ersten Schritt entstehen die fünf TEI-Dateien, die zugehörigen Abbildungen und die fünf PDFs genau wie bisher. In den TEI-Dateien können Abbildungen künftig einfach relativ als `pictures/picture-1.png` verlinkt werden (alte WordPress-Bildadressen werden für bestehende Ausgaben weiter unterstützt). Solange die Rezensionen noch in Prüfung sind, tragen sie im TEI-Header `<revisionDesc status="draft">`. Eine vorläufige `xml:id` wie `draft.mein-beitrag` genügt in dieser Phase, und eine DOI muss noch nicht eingetragen sein.
+### Vorbereitung der fünf Beiträge
 
-Im zweiten Schritt landen die fünf Entwurfsordner zunächst im privaten Repository `i-d-e/ride-editors`. Von dort erzeugt `ride-static` mit dem Schalter `--include-drafts` eine Vorschau, in der Artikelansicht, Factsheet und Abbildungen bereits exakt so aussehen wie später auf der echten Website. Der Draft-Status sorgt dafür, dass diese Entwürfe nirgends in öffentlichen Übersichten, Feeds, Suchergebnissen oder der Sitemap auftauchen. Damit Autor:innen und Redaktion diese Vorschau gemeinsam im Browser prüfen können, ohne dass die Öffentlichkeit mitliest, wird der Vorschau-Build auf einen passwortgeschützten Host gelegt (entweder einen geschützten Bereich auf dem IDE-Server oder eine eigene Preview-Subdomain; die Wahl des Hosts klären wir in Issue #5). Wer lokal am eigenen Rechner prüfen möchte, kann denselben Befehl jederzeit direkt ausführen und die Vorschau im Browser unter `http://localhost:8000/drafts/` öffnen.
+Die fünf TEI-Dateien, die zugehörigen Abbildungen und die fünf PDFs entstehen wie bisher. In neuen TEI-Dateien können Abbildungen künftig einfach relativ als `pictures/picture-1.png` verlinkt werden (alte WordPress-Bildadressen werden für bestehende Ausgaben weiter unterstützt). Solange die Rezensionen noch in Prüfung sind, tragen sie im TEI-Header `<revisionDesc status="draft">`. Eine vorläufige `xml:id` wie `draft.mein-beitrag` genügt in dieser Phase, und eine DOI muss noch nicht eingetragen sein.
 
-Im dritten Schritt erfolgt die eigentliche Veröffentlichung. Sobald alle fünf Beiträge abgenommen sind, erhalten die TEI-Dateien ihre endgültige DOI, die dazu passende `xml:id` (also `ride.24.1` bis `ride.24.5`) sowie die Ausgabennummer `24`, und der Draft-Status wird entfernt oder auf `published` gesetzt. Anschließend legt die Redaktion im öffentlichen Repository `i-d-e/ride` den Ordner `issues/issue24/` an. Darin liegen die fünf Unterordner mit TEI, PDF und `pictures/` sowie eine kurze Datei `issues/issue24/metadata.yaml`. Diese YAML-Datei ergänzt genau die Angaben auf Ausgabenebene, die nicht in den einzelnen Rezensions-TEIs stehen, nämlich Titel, Issue-DOI, Erscheinungsmonat und die Liste der Herausgeber:innen.
+### Nicht-öffentliche Vorschau für Redaktion und Autor:innen
 
-Im vierten Schritt baut sich die Website neu. Sobald der automatische Auslöser aus `i-d-e/ride` eingerichtet ist (bis dahin genügt ein Klick auf „Run workflow“ im Actions-Tab von `ride-static`), liest `ride-static` den aktuellen Stand von `i-d-e/ride` ein, prüft alle XML-Dateien gegen das Schema sowie auf konsistente DOIs und IDs und erzeugt die komplette Website neu. Startseite, Ausgabenübersicht, neue Seite für Ausgabe 24, alle fünf Rezensionen und Factsheets, Reviewer-Liste, Schlagwortseiten, Diagramme, Volltextsuche, RSS- und Atom-Feeds, Sitemap und OAI-PMH-Abzug aktualisieren sich dabei in einem einzigen Durchlauf.
+Die fünf Entwurfsordner landen zunächst im privaten Repository `i-d-e/ride-editors`. Von dort erzeugt `ride-static` mit dem Draft-Build eine Vorschau, in der Artikelansicht, Factsheet und Abbildungen bereits exakt so aussehen wie später auf der echten Website. Der Draft-Status sorgt dafür, dass diese Entwürfe nirgends in öffentlichen Übersichten, Feeds, Suchergebnissen oder der Sitemap auftauchen.
+
+Damit Autor:innen und Redaktion diese Vorschau gemeinsam im Browser prüfen können, ohne dass die Öffentlichkeit mitliest, wird der Vorschau-Build auf einen passwortgeschützten Host gelegt (entweder ein geschützter Bereich auf dem IDE-Server oder eine eigene Preview-Subdomain; die Wahl des Hosts klären wir in Issue #5). Wer eine Vorschau lokal am eigenen Rechner öffnen möchte, findet die zwei nötigen Befehle im Abschnitt „Preview“ der [README.md](../README.md#check-a-review-privately-before-publication).
+
+### Freischaltung in `i-d-e/ride`
+
+Sobald alle fünf Beiträge abgenommen sind, erhalten die TEI-Dateien ihre endgültige DOI, die dazu passende `xml:id` (also `ride.24.1` bis `ride.24.5`) sowie die Ausgabennummer `24`, und der Draft-Status wird entfernt oder auf `published` gesetzt. Anschließend legt die Redaktion im öffentlichen Repository `i-d-e/ride` den Ordner `issues/issue24/` mit den fünf Unterordnern (`<slug>-tei.xml`, `<slug>.pdf`, `pictures/`) an.
+
+Dazu kommt eine kurze Datei `issues/issue24/metadata.yaml` mit den Angaben auf Ausgabenebene, die nicht in den einzelnen Rezensions-TEIs stehen:
+
+```yaml
+issue: '24'
+title: 'Issue 24: Scholarly Editions'
+doi: 10.18716/ride.a.24
+status: regular
+publication_date: 2026-12
+editors:
+  - name: Ulrike Henny-Krahmer
+    affiliation: Universität Rostock
+    orcid: https://orcid.org/0000-0003-2852-065X
+  - name: Martina Scholger
+```
+
+Für Wordcloud-Vorschaubilder ist in Issue #7 noch abzustimmen, an welchem Pfad in `i-d-e/ride` sie künftig liegen sollen. Bis dahin bleiben bestehende Wordclouds unter `static/images/wordclouds/` in `ride-static` und lassen sich bei Bedarf lokal mit `scripts/wordclouds.py` erzeugen. Fehlt eine Wordcloud, zeigt die Ausgabenübersicht den Eintrag sauber ohne Vorschaubild.
+
+### Automatischer Build und Nachlauf
+
+Sobald der automatische Auslöser aus `i-d-e/ride` eingerichtet ist (bis dahin genügt ein Klick auf „Run workflow“ im Actions-Tab von `ride-static`), liest `ride-static` den neuen Stand von `i-d-e/ride` ein, prüft alle XML-Dateien gegen das Schema sowie auf konsistente DOIs und IDs und erzeugt die komplette Website neu. Startseite, Ausgabenübersicht, Seite für Ausgabe 24, alle fünf Rezensionen und Factsheets, Reviewer-Liste, Schlagwortseiten, Diagramme, Volltextsuche, RSS- und Atom-Feeds, Sitemap und OAI-PMH-Abzug aktualisieren sich dabei in einem einzigen Durchlauf.
+
+Die anschließende Metadatenmeldung an DataCite (über die USB Köln) und an das DOAJ läuft zunächst wie bisher weiter. Ob und wie diese Schritte künftig ebenfalls aus der Pipeline unterstützt werden sollen, klären wir in Issue #6.
 
 ## Laufende Änderungen an Seiten, Texten und Layout
 
