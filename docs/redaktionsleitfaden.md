@@ -24,24 +24,21 @@ Die fünf TEI-Dateien, die zugehörigen Abbildungen und die fünf PDFs entstehen
 
 Die fünf Entwurfsordner landen zunächst im privaten Repository `i-d-e/ride-editors`. Von dort erzeugt `ride-static` mit dem Draft-Build eine Vorschau, in der Artikelansicht, Factsheet und Abbildungen bereits exakt so aussehen wie später auf der echten Website. Der Draft-Status sorgt dafür, dass diese Entwürfe nirgends in öffentlichen Übersichten, Feeds, Suchergebnissen oder der Sitemap auftauchen.
 
-Damit Autor:innen und Redaktion diese Vorschau gemeinsam im Browser prüfen können, ohne dass die Öffentlichkeit mitliest, wird der Vorschau-Build auf einen passwortgeschützten Host gelegt (entweder ein geschützter Bereich auf dem IDE-Server oder eine eigene Preview-Subdomain; die Wahl des Hosts klären wir in Issue #5). Wer eine Vorschau lokal am eigenen Rechner öffnen möchte, findet die zwei nötigen Befehle im Abschnitt „Preview“ der [README.md](../README.md#check-a-review-privately-before-publication).
+Damit Autor:innen und Redaktion diese Vorschau gemeinsam im Browser prüfen können, ohne dass die Öffentlichkeit mitliest, wird der Vorschau-Build auf einen passwortgeschützten Host gelegt (entweder ein geschützter Bereich auf dem IDE-Server oder eine eigene Preview-Subdomain; die Wahl des Hosts klären wir in Issue #5). Wer eine Vorschau lokal am eigenen Rechner öffnen möchte, findet den Ablauf in der [README.md](../README.md#check-a-review-privately-before-publication) und die lokalen Build-Befehle direkt darunter unter [Local setup and build](../README.md#local-setup-and-build).
 
 ### Freischaltung in `i-d-e/ride`
 
 Sobald alle fünf Beiträge abgenommen sind, erhalten die TEI-Dateien ihre endgültige DOI, die dazu passende `xml:id` (also `ride.24.1` bis `ride.24.5`) sowie die Ausgabennummer `24`, und der Draft-Status wird entfernt oder auf `published` gesetzt. Anschließend legt die Redaktion im öffentlichen Repository `i-d-e/ride` den Ordner `issues/issue24/` mit den fünf Unterordnern (`<slug>-tei.xml`, `<slug>.pdf`, `pictures/`) an.
 
-Dazu kommt eine kurze Datei `issues/issue24/metadata.yaml` mit den Angaben auf Ausgabenebene, die nicht in den einzelnen Rezensions-TEIs stehen:
+Dazu kommt eine kurze Datei `issues/issue24/metadata.yaml` mit den Angaben auf Ausgabenebene, die nicht in den einzelnen Rezensions-TEIs stehen (bei laufenden Ausgaben wie Ausgabe 19 kommt optional `status: rolling` hinzu, bei regulären Ausgaben entfällt das Feld):
 
 ```yaml
 issue: '24'
 title: 'Issue 24: Scholarly Editions'
 doi: 10.18716/ride.a.24
-status: regular
 publication_date: 2026-12
 editors:
   - name: Ulrike Henny-Krahmer
-    affiliation: Universität Rostock
-    orcid: https://orcid.org/0000-0003-2852-065X
   - name: Martina Scholger
 ```
 
@@ -51,7 +48,7 @@ Für Wordcloud-Vorschaubilder ist in Issue #7 noch abzustimmen, an welchem Pfad 
 
 Sobald der automatische Auslöser aus `i-d-e/ride` eingerichtet ist (bis dahin genügt ein Klick auf „Run workflow“ im Actions-Tab von `ride-static`), liest `ride-static` den neuen Stand von `i-d-e/ride` ein, prüft alle XML-Dateien gegen das Schema sowie auf konsistente DOIs und IDs und erzeugt die komplette Website neu. Startseite, Ausgabenübersicht, Seite für Ausgabe 24, alle fünf Rezensionen und Factsheets, Reviewer-Liste, Schlagwortseiten, Diagramme, Volltextsuche, RSS- und Atom-Feeds, Sitemap und OAI-PMH-Abzug aktualisieren sich dabei in einem einzigen Durchlauf.
 
-Die anschließende Metadatenmeldung an DataCite (über die USB Köln) und an das DOAJ läuft zunächst wie bisher weiter. Ob und wie diese Schritte künftig ebenfalls aus der Pipeline unterstützt werden sollen, klären wir in Issue #6.
+Die anschließende Metadatenmeldung an DataCite (über die USB Köln) und an das DOAJ läuft zunächst wie bisher weiter. Ob und wie diese Schritte künftig ebenfalls aus der Pipeline unterstützt werden sollen, steht als offener Punkt in [knowledge/workflow.md](../knowledge/workflow.md) (Issue #6 betrifft den Weiterbetrieb oder die Stilllegung des OAI-PMH-Endpunkts).
 
 ## Laufende Änderungen an Seiten, Texten und Layout
 
