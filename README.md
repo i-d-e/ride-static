@@ -12,29 +12,26 @@ The build produces review pages, factsheets, issue overviews, tag and reviewer i
 
 ## How the pieces fit together
 
-```text
-  inputs
-    ../ride/issues/issue{NN}/{slug}/   master TEI XML, PDF, pictures/
-    issues/{N}/metadata.yaml           fallback per-issue metadata
-    pages/*.xml                        editorial pages in TEI (ride-pages.rng)
-    content/strings.yaml               editable UI labels
-    config/navigation.yaml             global menu structure
-    schema/{ride.odd, ride.rng}        review validation contract
-                      │
-                      ▼
-  ride-static (Python + Jinja)
-    src/parser/        TEI XML → immutable domain model
-    src/render/        domain model → HTML, feeds, OAI-PMH, JSON-LD, redirects
-    src/validate.py    Relax NG + ODD Schematron validation
-    src/build.py       end-to-end build CLI
-                      │
-                      ▼
-  outputs (site/ on GitHub Pages)
-    issues/{N}/{id}/                   review HTML, factsheet/, figures/
-    issues/, tags/, reviewers/, resources/, data/
-    feed/, oai/, sitemap.xml, api/{corpus,build-info}.json
-    pagefind/                          client-side search index
-    static/{css, js, images}
+```mermaid
+flowchart LR
+  subgraph Sources["Sources"]
+    R["i-d-e/ride: TEIs, PDFs, pictures"]
+    E["ride-static: pages, templates, schema"]
+    D["i-d-e/ride-editors: private drafts"]
+  end
+
+  B["ride-static build: validate, parse, render"]
+
+  subgraph Outputs["Outputs"]
+    S["Public site on GitHub Pages"]
+    V["Protected preview host (Issue #5)"]
+  end
+
+  R --> B
+  E --> B
+  B --> S
+  D -. "--include-drafts" .-> B
+  B -. "drafts only" .-> V
 ```
 
 ## Editorial workflow
