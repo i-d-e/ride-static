@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/excellence/blog/Promptotyping
 status: active
 created: 2026-04-28
-updated: 2026-12-11
+updated: 2026-12-25
 version: 0.2
 topics:
   - "[[Requirements Engineering]]"
@@ -49,7 +49,7 @@ Drei übergreifende Architekturgrundsätze gelten in allen Bereichen. Die Pipeli
 
 ## 3. Rollen
 
-Die **Leserin** ist Wissenschaftlerin oder Studierende; sie liest, zitiert, durchsucht. Sie ist die zahlenmäßig dominante Nutzerin und prägt die meisten Stories des Inhalts- und Funktionsbereichs.
+Die **Leserin** ist Wissenschaftlerin oder Studierende; sie liest, zitiert, durchsucht. Sie ist die zahlenmäßig dominante Nutzerin und prägt die meisten Anforderungen des Inhalts- und Funktionsbereichs. Wer unter den Leserinnen mit welcher Frage kommt, beschreiben die [[#Epics und User Stories]].
 
 Die **Editorin** pflegt redaktionelle Texte (About, Impressum, Review Criteria, Reviewer-Profile). Sie ist nicht zwingend Programmiererin und braucht niedrigschwellige Bearbeitungswege, idealerweise über die GitHub-Web-UI.
 
@@ -79,7 +79,194 @@ Die folgenden sieben Entscheidungen (`A1`–`A7`) liegen allen Anforderungen zug
 
 **A7 Review-Bundle und Draft-Status.** Neue Reviews können als Ordner mit `review.xml` und `pictures/` eingehen. `revisionDesc/@status` führt den Workflowzustand. Drafts dürfen ohne DOI lokal gerendert werden und bleiben aus allen öffentlichen Seiten, Aggregationen und Maschinenschnittstellen ausgeschlossen. Veröffentlichte Reviews benötigen einen registrierten DOI und eine dazu passende `xml:id`. Das Legacy-Layout bleibt lesbar.
 
+## Epics und User Stories
+
+Die Stories hat ein Agent am 2026-12-25 aus den redaktionellen Seiten unter `pages/`, dem Fragenkatalog in [[exploration#3. Forschungsfragen]] und dem [[workflow|Publikationsworkflow]] abgeleitet. Keine Leserin, Rezensentin oder Herausgeberin hat einen Wortlaut bestätigt, und das Repository dokumentiert keine Erhebung mit Forschenden. Auch ein Anlass für eine solche Bestätigung ist nicht dokumentiert. Die Anforderungen R1 bis R19 in Abschnitt 5 bleiben davon unberührt.
+
+„Heute“ gibt den Stand von Code, Templates und Seiten am 2026-12-25 wieder. Dafür wurden Dateien gelesen und weder ein Test noch ein Build ausgeführt.
+
+Methodenforscherin. Sie untersucht, wie digitale Editionen und verwandte Ressourcen gemacht sind und wie sich die Praxis des Edierens entwickelt. Das Editorial nennt Forschende zur Methodik des digitalen Edierens als Adressatinnen der formalen Daten, die Datenseite nennt Studierende und Forschende der Digital Humanities. Beleg: `pages/about/editorial.xml`, `pages/data.xml`.
+
+Editorin in der Planung. Sie bereitet eine eigene digitale Edition vor oder überarbeitet eine bestehende und will aus der Kritik an anderen Projekten lernen. Mit der redaktionellen Rolle der Editorin in Abschnitt 3 ist sie nicht identisch. Beleg: `pages/about/editorial.xml`.
+
+Rezensentin. Sie kommt aus einem geisteswissenschaftlichen Fach, hat digitale Expertise und ist am besprochenen Projekt nicht beteiligt. Sie schreibt eine Kritik und füllt den Fragebogen aus. Beleg: `pages/reviewers/submitting-a-review.xml`, `pages/writing-guidelines.xml`.
+
+### Worin sich Editionen gleichen und unterscheiden
+
+Der Fragebogen stellt an jede besprochene Ressource einer Art dieselben Fragen. Vergleichbar sind die Antworten nur innerhalb eines Kriterienkatalogs ([[exploration#2. Was die Daten hergeben]]).
+
+#### US-01 Editionen mit derselben Antwort
+
+*Als Methodenforscherin will ich zu einer Frage des Kriterienkatalogs sehen, welche Editionen sie mit Ja und welche mit Nein beantwortet bekamen, damit ich Beispiele für eine Praxis auswählen und miteinander untersuchen kann.*
+
+Akzeptanzkriterium: Zu einer selbst gewählten Frage nennt die Forscherin die Editionen je Antwort und erreicht von jeder die Rezension.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. `/data/questionnaires/` zeigt je Frage die Zahl der Antworten, nennt aber die Rezensionen dahinter nicht (`src/render/questionnaires.py`). Die einzelne Antwort steht im Factsheet der jeweiligen Rezension.
+
+Ableitung:
+- R9, R18
+- Leitfrage 2 in [[exploration#3. Forschungsfragen]]
+
+#### US-02 Zwei Editionen im Vergleich
+
+*Als Methodenforscherin will ich die Antworten zu zwei Editionen Frage für Frage nebeneinander lesen, damit ich erkenne, in welchen methodischen Entscheidungen sie sich unterscheiden.*
+
+Akzeptanzkriterium: Für zwei Editionen desselben Kriterienkatalogs benennt die Forscherin die Fragen mit abweichender Antwort. Für Ressourcen aus verschiedenen Katalogen wird kein gemeinsamer Wert angeboten.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: nicht erfüllt. Jedes Factsheet steht auf einer eigenen Seite (`templates/html/factsheet.html`). Die Explorationsseite vergleicht Umfang, Apparat und den Anteil der Ja-Antworten, einzelne Fragen enthält sie nicht (`static/js/explore.js`, `src/render/explorer.py`).
+
+Ableitung:
+- R18
+- Ansicht P2 in [[exploration#4. Die zwei Views]], noch nicht gebaut
+
+#### US-03 Verbreitete und umstrittene Praxis
+
+*Als Methodenforscherin will ich erkennen, welche Kriterien fast alle besprochenen Editionen erfüllen und bei welchen die Antworten auseinandergehen, damit ich beschreiben kann, was in den besprochenen Projekten als üblich gilt.*
+
+Akzeptanzkriterium: Die Forscherin nennt innerhalb eines Kriterienkatalogs je ein weithin erfülltes und ein geteilt beantwortetes Kriterium und gibt an, auf wie vielen beantworteten Fragebögen die Aussage beruht.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. Für Ja-Nein-Fragen stehen Zahl und Anteil je Frage in `/data/questionnaires/`. Bei Mehrfachauswahl zählt jede gewählte Option als Ja, sodass der Anteil dort nichts über die Verbreitung einer Option sagt (`src/render/questionnaires.py`). Den Fragebögen zu Text Collections fehlen in den TEI-Dateien überwiegend die lesbaren Bezeichnungen ([[workflow#Offene Redaktionsentscheidungen]], Punkt 9).
+
+Ableitung:
+- R9
+- Leitfrage 2 in [[exploration#3. Forschungsfragen]]
+
+### Aus der Kritik für die eigene Edition lernen
+
+Das Editorial begründet die Zeitschrift auch damit, dass künftige Editorinnen aus den Problemen früherer Projekte lernen.
+
+#### US-04 Kritik an demselben Problem
+
+*Als Editorin in der Planung will ich lesen, was mehrere Rezensionen zu demselben Problem sagen, etwa zur Zitierbarkeit oder zur langfristigen Sicherung, damit ich es in meinem Projekt früh berücksichtige.*
+
+Akzeptanzkriterium: Zu einem selbst gewählten Problem findet die Editorin Passagen aus mehreren Rezensionen, auch aus solchen in anderer Sprache, und liest jede im Zusammenhang.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. Die Volltextsuche liefert Ausschnitte mit Einstieg in die Rezension, und Tags bündeln Rezensionen (`static/js/pagefind.js`, `templates/html/tag.html`). Eine Verbindung zwischen deutschen und englischen Begriffen gibt es nicht, sodass beide getrennt gesucht werden müssen.
+
+Ableitung:
+- R6, R12, A4
+
+#### US-05 Begründung einer Antwort
+
+*Als Editorin in der Planung will ich von einer Antwort im Factsheet zu der Stelle der Rezension kommen, die sie begründet, damit ich das Urteil verstehe und auf mein Projekt übertragen kann.*
+
+Akzeptanzkriterium: Bei einer Nein-Antwort öffnet die Editorin die zugehörige Passage oder erfährt, dass die Rezension die Frage im Text nicht behandelt.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: nicht erfüllt. Das Factsheet verlinkt je Frage das Kriterium im Katalog und insgesamt die Rezension (`templates/html/factsheet.html`). Fragebogen und Text entstehen getrennt, und die Richtlinien verlangen nicht, dass der Text jede Frage behandelt (`pages/reviewers/submitting-a-review.xml`).
+
+Ableitung:
+- R1, R18
+
+### Worauf sich ein Urteil bezieht
+
+Editionen verändern sich, die Rezension bleibt. Das Editorial versteht Rezension und Factsheet als Momentaufnahme, mit der spätere Entwicklungen verglichen werden können.
+
+#### US-06 Zustand der Edition zur Zeit der Rezension
+
+*Als Methodenforscherin will ich den Zustand sehen, den die Rezensentin vor sich hatte, damit ich ihr Urteil von späteren Änderungen der Edition unterscheiden kann.*
+
+Akzeptanzkriterium: Zu einem besprochenen Merkmal nennt die Forscherin das Datum des Zugriffs und öffnet eine archivierte Seite oder eine Abbildung aus dieser Zeit. Fehlt beides, ist das erkennbar.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. Das Zugriffsdatum erscheint in Rezension und Factsheet, sofern das TEI es enthält, und Abbildungen stehen im Text (`templates/html/review.html`, `templates/html/factsheet.html`). Archivierte Links hängen davon ab, ob die Rezensentin sie gesetzt hat, und auf fehlende Belege weist die Seite nicht hin.
+
+Ableitung:
+- R1, R18
+- Archivierung besprochener Seiten in `pages/writing-guidelines.xml`
+
+#### US-07 Zitierbare Stelle
+
+*Als Methodenforscherin will ich einen einzelnen Absatz einer Rezension zitieren, damit andere mein Argument an genau dieser Stelle prüfen können.*
+
+Akzeptanzkriterium: Eine zweite Person öffnet mit Zitat und Adresse denselben Absatz.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: erfüllt. Jeder nummerierte Absatz hat einen Anker, und der Zitiervorschlag mit DOI verweist auf die Absatznummern (`templates/html/partials/render.html`, `templates/html/review.html`).
+
+Ableitung:
+- R2, R17
+
+#### US-08 Korrektur nach der Veröffentlichung
+
+*Als Methodenforscherin will ich sehen, ob und wie eine Rezension nach ihrem Erscheinen geändert wurde, damit ich keine überholte Aussage weitergebe.*
+
+Akzeptanzkriterium: An einer korrigierten Stelle liest die Forscherin den ursprünglichen Wortlaut, die Erläuterung und das Datum, soweit sie verzeichnet sind.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: erfüllt für Korrekturen, die im TEI als solche ausgezeichnet sind (`templates/html/partials/apparate.html`, `templates/html/partials/render.html`). Eine nicht ausgezeichnete Änderung ist auf der Seite nicht erkennbar.
+
+Ableitung:
+- R19
+- [[INDEX#Amendment]]
+
+### Eine Ressource rezensieren
+
+Die Rezensentin wählt eine Ressource, prüft sie anhand des Katalogs und verantwortet Text und Fragebogen gemeinsam.
+
+#### US-09 Eine Ressource zum Rezensieren wählen
+
+*Als Rezensentin will ich wissen, ob eine Ressource schon besprochen oder vergeben ist und ob die Redaktion sich eine Rezension wünscht, damit ich keine Arbeit doppelt beginne.*
+
+Akzeptanzkriterium: Für eine Ressource ihrer Wahl beantwortet die Rezensentin alle drei Fragen, und die Angaben widersprechen sich nicht.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. Die Angaben verteilen sich auf `/resources/`, `pages/reviewers/projects-for-review.xml` und `pages/projects-currently-under-review.xml`. Die dritte Seite fehlt in der Navigation (`config/navigation.yaml`). Einzelne Ressourcen stehen zugleich als gewünscht und als vergeben in den Listen, etwa die Sämtlichen Schriften Alexander von Humboldts.
+
+Ableitung:
+- R7, R10
+
+#### US-10 Die eigene Rezension vor dem Erscheinen prüfen
+
+*Als Rezensentin will ich meinen Text mit Abbildungen, Anmerkungen und Factsheet in der künftigen Form lesen, bevor er erscheint, damit ich Fehler der Umsetzung melden kann, solange sie sich noch beheben lassen.*
+
+Akzeptanzkriterium: Die Rezensentin öffnet den Entwurf ohne eigene Installation, vergleicht ihn mit ihrem Manuskript, und Dritte haben keinen Zugang.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen. Die gemeinsame Vorschau für Redaktion und Autorinnen ist als Ziel in `docs/redaktionsleitfaden.md` festgehalten, eine Äußerung von Rezensentinnen dazu nicht.
+
+Heute: teilweise. Der Build erzeugt Entwürfe mit Artikelansicht und Factsheet (`src/build.py`, Option `--include-drafts`). Der geschützte Ort, an dem Außenstehende sie lesen könnten, ist nicht entschieden ([[workflow#Offene Redaktionsentscheidungen]], Punkt 1).
+
+Ableitung:
+- A7
+- [[workflow#Schritt 1 — Testumgebung (Begutachtung vor Freischaltung)]]
+
+### Mit den Daten der Rezensionen weiterforschen
+
+Die Datenseite bietet empirische Daten über Rezensionen und besprochene Ressourcen für eigene Untersuchungen an.
+
+#### US-11 Fragebogendaten in der eigenen Auswertung
+
+*Als Methodenforscherin will ich die Antworten aller Fragebögen mit Frage, Ressource und Rezension übernehmen, damit ich nach eigener Definition auszählen und jede Zahl auf die Rezension zurückführen kann.*
+
+Akzeptanzkriterium: Die Forscherin zählt für eine Frage die Antworten selbst aus, kommt auf die in `/data/questionnaires/` gezeigte Zahl und nennt Stand und DOI der verwendeten Rezensionen.
+
+Status: Vorschlag (Agent), 2026-12-25, Anlass offen.
+
+Heute: teilweise. `/api/corpus.json` enthält Fragen, gewählte Antworten, DOI und Erzeugungsdatum und ist von den Seiten zu Charts und Fragebögen verlinkt (`src/render/corpus_dump.py`, `content/data-questionnaires.md`). Eine Tabelle wird nicht angeboten, und die Seite `pages/data.xml` nennt den Abzug nicht.
+
+Ableitung:
+- R9, R15, A5
+
+### Was die Epics auslassen
+
+Die redaktionelle Pflege, die Herausgabe eines Issues, die Schnittstellen für Aggregatoren und die Nutzungsmessung stehen als R10, R11, R11.5, R15 und R16 in Abschnitt 5. Sie betreffen den Betrieb der Zeitschrift. Fragen, die eine Erschließung des Volltexts voraussetzen, führt [[exploration#3. Forschungsfragen]] als Teil B, ohne dass Forschende sie erhoben hätten.
+
 ## 5. Funktionale Anforderungen
+
+R1 bis R19 sind Anforderungen an die Site. Ihre Leitsätze haben die Form einer Story, weil das Dokument sie zunächst so gefasst hat, darunter R15 mit einem automatisierten System als Rolle. Wortlaut und Kennungen bleiben, weil Tests, Code und [[parity]] auf sie verweisen.
 
 ### 5.1 Inhaltsbereich
 

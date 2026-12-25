@@ -38,7 +38,7 @@ Reading order follows the Promptotyping functions rather than alphabetical order
 |---|---|---|
 | [[data]] | Material: empirical reality of the TEI corpus | regenerated when corpus changes (script-driven) |
 | [[schema]] | Material: `ride.odd` customisations and schema-vs-corpus diff | regenerated when ODD changes (script-driven) |
-| [[specification]] | Substance: 19 R-clauses, 10 N-clauses, 7 A-decisions, 5 roles | incremental, when scope shifts |
+| [[specification]] | Substance: epics and user stories of researchers and reviewers (US), requirements (R, N), design decisions (A), roles | incremental, when scope shifts |
 | [[architecture]] | Construction: domain model, parser anomalies, render pipeline | when architectural commitments change |
 | [[pipeline]] | Construction: local commands, discovery DAG, component map, CI workflow, staging model | when pipeline components or CI change |
 | [[interface]] | Form: design stance, seven page types, parallel apparate, WCAG | when design decisions are revised |

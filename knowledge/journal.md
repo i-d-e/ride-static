@@ -30,6 +30,14 @@ Three persistence layers run in parallel for this project: `CLAUDE.md` for proje
 
 ---
 
+## 2026-12-25 — Add epics and user stories of researchers and reviewers
+
+**Ziel:** Give the specification epics and user stories that start from research and reviewing, following Scholar-Centred Design.
+**Erledigt:** Added US-01 to US-11 with three personas to [[specification#Epics und User Stories]], derived from the editorial pages, [[exploration]] and [[workflow]]. The state of each story was read from code, templates and pages. No test or build was run.
+**Entscheidungen:** R1 to R19 keep their wording and IDs as functional requirements, because tests, code and [[parity]] refer to them. The new section has no number, so existing section anchors stay valid.
+**Offen:** All stories are agent proposals, and no occasion for their adoption by researchers is documented. The largest gaps are the comparison of two editions question by question and the way from a questionnaire answer to its passage in the review. The lists of wanted and assigned projects under `pages/` contradict each other in places.
+**Nächster Einstieg:** Editorial check of `pages/reviewers/projects-for-review.xml` against `pages/projects-currently-under-review.xml`.
+
 ## 2026-12-11 — Clean up dead code, tighten and speed up tests, and curate documentation
 
 **Ziel:** Remove obsolete files and WeasyPrint remnants left after the Issue #7 switch to `i-d-e/ride`, refactor the test suite to eliminate redundant full-corpus parses and low-value tests, and align the core documentation with the actual codebase.
